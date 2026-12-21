@@ -1,0 +1,10 @@
+# These settings apply to this practice project. No tools are required for the exercise.
+sandbox_mode = "read-only"
+web_search = "disabled"
+
+[features]
+shell_tool = false
+apps = false
+plugins = false
+memories = false
+request_permissions_tool = false

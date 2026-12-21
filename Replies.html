@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f6ef">
+<title>I owe you a reply · OP8 finished example</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #171b18;
+    --muted: #59615b;
+    --green: #0a6b42;
+    --line: #dfdfd5;
+    --paper: #fffefa;
+    --mint: #edf6ed;
+    --red: #9b362d;
+  }
+  * { box-sizing: border-box }
+  [hidden] { display: none !important }
+  body {
+    background: #f8f6ef;
+    color: var(--ink);
+    font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    margin: 0;
+    text-rendering: optimizeLegibility;
+  }
+  main { width: min(100% - 36px, 672px); margin: clamp(20px, 8vh, 94px) auto 48px }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 22px }
+  h1, h2, p { margin: 0 }
+  .caption { margin-bottom: 8px; color: var(--green); font-size: 14px; font-weight: 600 }
+  h1 {
+    font: bold clamp(24px, 8.4vw, 59px)/1.12 Georgia, "Times New Roman", serif;
+    letter-spacing: -.052em;
+  }
+  .letter { width: clamp(56px, 20vw, 117px); height: auto; flex: none; overflow: visible }
+  .panel {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: 0 2px 2px #2e261307, 0 7px 15px #47341504;
+  }
+  .entry { padding: 18px; display: grid; gap: 14px }
+  label { font-size: 14px; font-weight: 600; min-width: 0 }
+  input {
+    display: block;
+    width: 100%;
+    height: 46px;
+    margin-top: 5px;
+    border: 1px solid #bdbfb6;
+    border-radius: 9px;
+    color: var(--ink);
+    padding: 0 12px;
+    background: white;
+    font: 400 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    appearance: none;
+  }
+  input::placeholder { color: #72756f; opacity: 1 }
+  :focus-visible { outline: 3px solid #13784c; outline-offset: 3px }
+  input:focus { outline: 2px solid var(--green); outline-offset: 0 }
+  input[aria-invalid] { border-color: var(--red) }
+  button {
+    color: var(--green);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    border: 0;
+    background: transparent;
+    border-radius: 9px;
+    min-height: 44px;
+    padding: 0 11px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    touch-action: manipulation;
+    white-space: nowrap;
+    transition: background-color .13s, transform .13s;
+  }
+  button:active { transform: translateY(1px) }
+  button svg { width: 18px; height: 18px; flex: none }
+  button:hover { background: #0a6b420d }
+  .primary { height: 46px; background: var(--green); color: white; padding: 0 15px; font-size: 15px }
+  .primary:hover { background: #075a37 }
+  .entry .primary { margin-top: 3px }
+  .views { display: flex; gap: 22px; margin: 23px 3px 14px }
+  .views button {
+    padding: 0; color: var(--muted); font-size: 16px;
+    border-radius: 0; background: transparent;
+    border-bottom: 3px solid transparent;
+  }
+  .views button[aria-pressed=true] { color: var(--green); border-color: var(--green) }
+  .views button:hover { color: var(--green) }
+  .examples, .feedback, .restore {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 3px 8px 3px 18px; gap: 4px;
+    font-size: 14px;
+  }
+  .examples {
+    border-radius: 17px 17px 0 0;
+    background: #f7efd6;
+    color: #654f23;
+    border-bottom: 1px solid #e9e2c9;
+  }
+  .examples button, .feedback button { text-decoration: underline; text-underline-offset: 3px }
+  .examples button { color: #51401a }
+  .feedback, .restore { background: #e4f1e6; border-radius: 12px; margin-bottom: 10px }
+  .feedback { position: sticky; top: 8px; z-index: 1 }
+  .feedback p { padding: 9px 0; overflow-wrap: anywhere }
+  .restore { flex-wrap: wrap; padding: 14px }
+  .restore p { width: 100%; margin-bottom: 8px }
+  ul { list-style: none; padding: 0; margin: 0 }
+  li { padding: 18px; display: flex; align-items: center; gap: 6px }
+  li + li { border-top: 1px solid #e5e5dc }
+  .details { min-width: 0; flex: 1; overflow-wrap: anywhere; padding-right: 4px }
+  h2 { font-size: 18px; font-weight: 650; letter-spacing: -.02em }
+  .sample h2 { display: inline }
+  .sample small { color: #705623; margin-left: 6px; font-size: 13px }
+  .details p { margin-top: 2px; font-size: 15px; line-height: 1.4; color: #414841 }
+  .edit { color: var(--muted); width: 44px; flex: none }
+  .toggle { background: var(--mint); border: 1px solid #c9e2cf; padding: 0 12px; gap: 5px }
+  .toggle:hover { background: #daeede }
+  .empty { padding: 34px 12px; text-align: center; color: var(--muted) }
+  .editing { display: grid; gap: 12px; grid-template-columns: minmax(0,1fr); background: #fffcf1; border-radius: 17px }
+  .actions { display: flex; align-items: center; justify-content: flex-end; gap: 3px; flex-wrap: wrap }
+  .danger { color: var(--red); margin-right: auto }
+  .danger:hover { background: #faeae5 }
+  .error, .warning { font-size: 14px; color: var(--red); grid-column: 1/-1 }
+  footer { margin: 24px 0 0; color: var(--muted); font-size: 14px; text-align: center }
+  footer div { display: flex; justify-content: center; flex-wrap: wrap; margin-top: 3px }
+  footer button { font-weight: 550 }
+  details { margin-top: 12px }
+  summary { cursor: pointer; color: var(--green); font-weight: 600 }
+  details p { margin: 8px 0 }
+  textarea { width: 100%; height: 96px; font-size: 16px; border: 1px solid #bdbfb6; border-radius: 9px; padding: 8px }
+  @media (min-width: 665px) {
+    header { margin-bottom: 28px }
+    .entry { grid-template-columns: minmax(0, .68fr) minmax(0, 1.2fr) auto; align-items: end; padding: 24px; gap: 12px }
+    li { padding: 22px 24px; gap: 12px }
+    .editing { grid-template-columns: minmax(0,.68fr) minmax(0,1.2fr) }
+    .actions { grid-column: 1/-1 }
+    .examples { padding-left: 24px; padding-right: 13px }
+    .details p { font-size: 16px }
+    .views { margin-top: 30px }
+  }
+  @media (max-width: 440px) {
+    main { margin-top: 28px }
+    li { padding: 16px 12px 16px 16px; gap: 1px }
+    .toggle { padding: 0 9px }
+    .editing { gap: 12px }
+  }
+  @media (max-width: 355px) {
+    main { width: calc(100% - 24px) }
+    li { padding: 14px 10px }
+    .examples { padding: 3px 3px 3px 11px; font-size: 13px }
+    .actions button { padding: 0 8px }
+    .toggle svg { display: none }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button { transition: none }
+    button:active { transform: none }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="caption">OP8 · Finished example</p>
+  <header>
+    <h1>I owe you a reply</h1>
+    <svg class="letter" viewBox="0 0 120 94" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <g transform="rotate(-11 62 52)">
+        <path d="M20 34 57 9Q62 5 68 10L103 35 100 82 20 81Z" fill="#e8c67e" stroke="#24261f" stroke-width="2.6"/>
+        <path d="M31 60 30 20Q30 16 34 16L91 16Q94 16 94 19L93 59 61 72Z" fill="#fffefa" stroke="#24261f" stroke-width="2.6"/>
+        <path d="M44 30 79 30M44 39 68 39" stroke="#0a6b42" stroke-width="3"/>
+        <path d="M20 34 62 61 103 35 102 80Q102 84 98 84L23 83Q19 83 19 79Z" fill="#86c29b" stroke="#24261f" stroke-width="2.6"/>
+        <path d="M20 81 56 54Q61 50 67 54L101 82" fill="#a1d4af" stroke="#24261f" stroke-width="2.6"/>
+        <path d="m21 80 79 1" stroke="#a1d4af" stroke-width="2"/>
+        <path d="m77 70 11 7m-16-5 7 5" stroke="#0a6b42" stroke-width="1.8"/>
+      </g>
+      <path d="m11 15 7 7m6-17 2 11M4 30l10 1" stroke="#0a6b42" stroke-width="3.6"/>
+      <path d="m105 7 1 7 7 2-7 2-2 7-1-7-6-2 6-2Z" fill="#e6aa36" stroke="#24261f" stroke-width="1.6"/>
+    </svg>
+  </header>
+  <noscript>Turn on JavaScript to use this list.</noscript>
+  <section class="entry panel" aria-label="New reminder">
+    <label>Name<input id="name" type="text" dir="auto" placeholder="Who’s waiting?" autocomplete="off" maxlength="90" required></label>
+    <label>Reminder<input id="note" type="text" dir="auto" placeholder="What did you promise?" autocomplete="off" maxlength="360" required></label>
+    <button class="primary" id="add">
+      <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 3v14M3 10h14"/></svg>
+      Add reminder
+    </button>
+    <p class="error" role="alert" id="error" hidden></p>
+  </section>
+  <div class="views" role="group" aria-label="Show reminders">
+    <button id="waiting" aria-pressed="true">Waiting on me</button>
+    <button id="done" aria-pressed="false">Replied</button>
+  </div>
+  <div id="feedback" class="feedback" hidden>
+    <p id="message" role="status"></p>
+    <button id="undo">Undo last change</button>
+  </div>
+  <div class="panel">
+    <div id="examples" class="examples" hidden>
+      <span>Fictional examples</span><button id="clear">Start empty</button>
+    </div>
+    <ul id="list" aria-label="Waiting on me"></ul>
+    <p id="empty" class="empty" hidden></p>
+  </div>
+  <footer>
+    <p id="storage" role="status"></p>
+    <div><button id="save">Save backup</button><button id="load">Load backup</button></div>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <section class="restore" id="restore" hidden>
+      <p>Replace your list with the saved copy? You can undo this change.</p>
+      <button id="cancel">Cancel</button><button id="replace" class="primary">Replace list</button>
+    </section>
+    <p id="fileMessage" role="status"></p>
+    <details id="manual" hidden>
+      <summary>Can’t download the backup?</summary>
+      <p>Copy the text below into a plain text file named replies-backup.json. You can load the file later.</p>
+      <textarea readonly spellcheck="false" id="copy" aria-label="Backup text"></textarea>
+    </details>
+  </footer>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const key = 'op8.replies.v1';
+const examples = [
+  {name: 'Sam', note: 'Send the paint samples', done: false, example: true},
+  {name: 'Jo', note: 'Confirm the room', done: false, example: true}
+];
+let rows = examples.slice();
+let showingDone = false;
+let previous = null;
+let editing = null;
+let backup = null;
+let storageAvailable = false;
+const nameField = byId('name');
+const noteField = byId('note');
+
+function validText(value, limit) {
+  return typeof value === 'string' && value.trim() && value.length <= limit && !/[\r\n]/.test(value);
+}
+function readList(text) {
+  const data = JSON.parse(text);
+  if (data?.format !== key || !Array.isArray(data.items)) throw new Error();
+  return data.items.map(item => {
+    if (!validText(item.name, 90) || !validText(item.note, 360) ||
+        typeof item.done !== 'boolean' || typeof item.example !== 'boolean') throw new Error();
+    const example = item.example && examples.some(e => e.name === item.name && e.note === item.note);
+    return {name: item.name, note: item.note, done: item.done, example};
+  });
+}
+function serialize() {
+  return JSON.stringify({format: key, items: rows});
+}
+function storageStatus() {
+  byId('storage').classList.toggle('warning', !storageAvailable);
+  byId('storage').textContent = storageAvailable
+    ? 'Saved in this browser. Nothing gets sent.'
+    : 'This list is temporary. Save a backup before closing or refreshing the page.';
+}
+function saveList() {
+  byId('manual').hidden = true;
+  byId('copy').value = '';
+  byId('fileMessage').textContent = '';
+  try {
+    localStorage.setItem(key, serialize());
+    storageAvailable = true;
+  } catch {
+    storageAvailable = false;
+  }
+  storageStatus();
+}
+try {
+  const saved = localStorage.getItem(key);
+  if (saved !== null) rows = readList(saved);
+  saveList();
+} catch {
+  storageStatus();
+}
+
+function element(tag, className, label) {
+  const node = document.createElement(tag);
+  node.className = className;
+  if (label) node.textContent = label;
+  return node;
+}
+function button(label, className, action) {
+  const node = element('button', className, label);
+  node.addEventListener('click', action);
+  return node;
+}
+function icon(path) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const shape = document.createElementNS(svg.namespaceURI, 'path');
+  shape.setAttribute('d', path);
+  shape.setAttribute('fill', 'none');
+  shape.setAttribute('stroke', 'currentColor');
+  shape.setAttribute('stroke-width', '2');
+  shape.setAttribute('stroke-linecap', 'round');
+  shape.setAttribute('stroke-linejoin', 'round');
+  svg.append(shape);
+  return svg;
+}
+function values(person, note, error) {
+  const name = person.value.trim();
+  const reminder = note.value.trim();
+  person.removeAttribute('aria-invalid');
+  note.removeAttribute('aria-invalid');
+  error.hidden = !!(name && reminder);
+  if (!name || !reminder) {
+    const missing = !name ? person : note;
+    error.textContent = !name ? 'Add a name first.' : 'Add a short reminder.';
+    missing.setAttribute('aria-invalid', 'true');
+    missing.focus();
+    return null;
+  }
+  return {name, note: reminder};
+}
+function change(next, message, view = showingDone) {
+  previous = {rows, showingDone};
+  rows = next;
+  showingDone = view;
+  editing = null;
+  saveList();
+  render();
+  byId('message').textContent = message;
+  byId('feedback').hidden = false;
+  byId('undo').focus({preventScroll: true});
+}
+byId('undo').onclick = () => {
+  if (!previous) return;
+  rows = previous.rows;
+  showingDone = previous.showingDone;
+  previous = null;
+  editing = null;
+  byId('feedback').hidden = true;
+  saveList();
+  render();
+  byId(showingDone ? 'done' : 'waiting').focus({preventScroll: true});
+};
+function add() {
+  const fields = values(nameField, noteField, byId('error'));
+  if (!fields) return;
+  change([{...fields, done: false, example: false}, ...rows], 'Reminder added.', false);
+  nameField.value = '';
+  noteField.value = '';
+}
+byId('add').onclick = add;
+function enter(field, action) {
+  field.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.isComposing) {
+      event.preventDefault();
+      action();
+    }
+  });
+}
+enter(nameField, () => noteField.focus());
+enter(noteField, add);
+function setView(done) {
+  showingDone = done;
+  editing = null;
+  render();
+}
+byId('waiting').onclick = () => setView(false);
+byId('done').onclick = () => setView(true);
+byId('clear').onclick = () => change(rows.filter(row => !row.example), 'Examples cleared.', false);
+
+function editor(item, row) {
+  item.className = 'editing';
+  function field(title, value, limit) {
+    const label = element('label', '', title);
+    const input = element('input', '');
+    input.type = 'text';
+    input.dir = 'auto';
+    input.maxLength = limit;
+    input.value = value;
+    input.required = true;
+    input.autocomplete = 'off';
+    label.append(input);
+    item.append(label);
+    return input;
+  }
+  const person = field('Name', row.name, 90);
+  const note = field('Reminder', row.note, 360);
+  const error = element('p', 'error');
+  error.setAttribute('role', 'alert');
+  error.hidden = true;
+  function cancel() {
+    editing = null;
+    render();
+    const buttons = byId('list').querySelectorAll('.edit');
+    buttons[rows.filter(r => r.done === showingDone).indexOf(row)].focus();
+  }
+  function save() {
+    const fields = values(person, note, error);
+    if (!fields) return;
+    if (fields.name === row.name && fields.note === row.note) return cancel();
+    const edited = {...fields, done: row.done, example: false};
+    change(rows.map(r => r === row ? edited : r), 'Reminder updated.');
+  }
+  const actions = element('div', 'actions');
+  actions.append(
+    button('Delete', 'danger', () => change(rows.filter(r => r !== row), 'Reminder deleted.')),
+    button('Cancel', '', cancel),
+    button('Save changes', 'primary', save)
+  );
+  item.append(error, actions);
+  enter(person, () => note.focus());
+  enter(note, save);
+  item.onkeydown = event => { if (event.key === 'Escape') cancel(); };
+}
+function reminder(item, row, mixed) {
+  const details = element('div', 'details');
+  const name = element('h2', '', row.name);
+  const note = element('p', '', row.note);
+  name.dir = note.dir = 'auto';
+  details.append(name);
+  if (mixed && row.example) {
+    details.classList.add('sample');
+    details.append(element('small', '', 'Example'));
+  }
+  details.append(note);
+  const edit = button('', 'edit', () => {
+    editing = row;
+    render();
+    byId('list').querySelector('input').focus();
+  });
+  edit.title = 'Edit or delete';
+  edit.setAttribute('aria-label', 'Edit reminder for ' + row.name + ', ' + row.note);
+  edit.append(icon('M14 5l5 5M4 20l4.5-1L20 7.5a2 2 0 0 0 0-3L19 3.5a2 2 0 0 0-3 0L4.8 15Z'));
+  const toggle = button(row.done ? 'Undo' : 'Replied', 'toggle', () => {
+    const updated = {...row, done: !row.done};
+    change([updated, ...rows.filter(r => r !== row)],
+      row.done ? 'Moved to Waiting on me.' : 'Moved to Replied.');
+  });
+  toggle.setAttribute('aria-label', (row.done ? 'Undo reply to ' : 'Replied to ') + row.name + ', ' + row.note);
+  toggle.prepend(icon(row.done ? 'M9 5 3 11l6 6M3 11h11q7 0 7 8' : 'm5 12 5 5L20 6'));
+  item.append(details, edit, toggle);
+}
+function render() {
+  const list = byId('list');
+  byId('waiting').setAttribute('aria-pressed', String(!showingDone));
+  byId('done').setAttribute('aria-pressed', String(showingDone));
+  list.setAttribute('aria-label', showingDone ? 'Replied' : 'Waiting on me');
+  const visible = rows.filter(row => row.done === showingDone);
+  byId('examples').hidden = !visible.some(row => row.example);
+  const mixed = rows.some(row => !row.example);
+  byId('clear').textContent = mixed ? 'Clear examples' : 'Start empty';
+  byId('examples').querySelector('span').textContent = mixed ? 'Includes examples' : 'Fictional examples';
+  list.replaceChildren();
+  for (const row of visible) {
+    const item = element('li', '');
+    if (editing === row) editor(item, row);
+    else reminder(item, row, mixed);
+    list.append(item);
+  }
+  byId('empty').hidden = visible.length > 0;
+  byId('empty').textContent = showingDone ? 'No replies marked yet.' : 'You’re all caught up.';
+}
+render();
+
+byId('copy').onclick = () => byId('copy').select();
+byId('save').onclick = () => {
+  byId('copy').value = serialize();
+  byId('manual').hidden = false;
+  const status = byId('fileMessage');
+  try {
+    const url = URL.createObjectURL(new Blob([serialize()], {type: 'application/json'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'replies-backup.json';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    status.textContent = 'Check your downloads for replies-backup.json.';
+  } catch {
+    status.textContent = 'This browser couldn’t download the file.';
+  }
+};
+function closeRestore() {
+  backup = null;
+  byId('restore').hidden = true;
+  byId('fileMessage').textContent = '';
+}
+byId('load').onclick = () => {
+  closeRestore();
+  byId('file').click();
+};
+byId('file').onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  event.target.value = '';
+  try {
+    backup = readList(await file.text());
+    byId('restore').hidden = false;
+    byId('cancel').focus();
+  } catch {
+    byId('fileMessage').textContent = 'Couldn’t read this backup. Choose a JSON file saved from this app.';
+  }
+};
+byId('cancel').onclick = () => {
+  closeRestore();
+  byId('load').focus();
+};
+byId('replace').onclick = () => {
+  if (!backup) return;
+  change(backup, 'Backup loaded.', false);
+  closeRestore();
+  byId('undo').focus();
+};
+</script>
+</body>
+</html>

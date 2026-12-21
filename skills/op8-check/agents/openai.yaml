@@ -1,0 +1,4 @@
+interface:
+  display_name: "OP8 · Review a draft"
+  short_description: "Check the most consequential claims against sources"
+  default_prompt: "Use $op8-check to review this draft against the original sources."

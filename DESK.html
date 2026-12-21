@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Operator Kit · OP8</title>
+<link rel="stylesheet" href="assets/kit.css">
+<link rel="icon" href="data:,">
+<script defer src="assets/examples.js"></script>
+<script defer src="assets/kit.js"></script>
+</head>
+<body spellcheck="false">
+<header><div class="wrap bar">
+  <a class="brand" href="#top"><img width="76" height="22" src="assets/op8.svg" alt="OP8"><span>Operator Kit</span></a>
+  <nav><a href="START-HERE.html">Start here</a><a href="#skills">8 skills</a><a href="#setup">Set up</a></nav>
+</div></header>
+<main id="top">
+<noscript><p class="wrap">Open README.md for the two exercises, all eight skills and setup without JavaScript.</p></noscript>
+<section id="cases" class="wrap">
+  <div class="select-case" role="group" aria-label="Choose a fictional case">
+    <button data-case="change" aria-pressed="true">Late delivery</button>
+    <button data-case="orders" aria-pressed="false">Packing list</button>
+  </div>
+  <div class="hero">
+    <div class="intro">
+      <h1 id="headline">One date changed.</h1>
+      <p class="introtext" id="lead">The mill moved your paper delivery from Friday to Monday. Which drafts still work?</p>
+      <div id="lesson" aria-live="polite"></div>
+      <p class="mono tag" id="type">Fictional shop &nbsp; / &nbsp; Local example</p>
+    </div>
+    <div class="ticket">
+      <div class="ticket-top"><span id="docket">Print shop</span><span id="case-num" class="mono"></span></div>
+      <div id="document"></div>
+      <div class="foot" id="actions"><button class="action" id="reveal">Trace the change</button></div>
+    </div>
+  </div>
+  <div class="next"><span id="example-note">Follow the links between the drafts.</span><a href="trace.html">Trace your own change <span aria-hidden="true">↗</span></a></div>
+</section>
+<section class="band" id="skills"><div class="wrap">
+   <div class="section-top"><h2>Try a skill</h2><p>Choose a job, edit the fictional example and copy the prompt into a fresh AI chat. This page works offline. Reloading clears your edits.</p></div>
+   <div class="skill-grid">
+     <div><label for="choose" class="mono tag">Your job</label><select id="choose" autocomplete="off"></select>
+     <p id="use"></p><div class="modes"><p>Codex <code id="cmd-codex"></code></p><p>Claude Code <code id="cmd-claude"></code></p></div></div>
+     <div class="prompt">
+       <label for="business" class="mono tag">Business</label>
+       <input id="business" autocomplete="off" maxlength="100" placeholder="Name your fictional business">
+       <label for="request" class="mono tag">Your request</label>
+       <textarea id="request" rows="6" autocomplete="off" spellcheck="false"></textarea>
+       <details id="rules">
+         <summary>Business rule <span id="rule-state">Off</span></summary>
+         <div class="rule-editor">
+           <p>The text file saves only the business and rule. Loading a note, editing or switching jobs turns the rule off until you approve it again.</p>
+           <div class="rule-actions">
+             <button class="text" id="sample-rule">Try example</button>
+             <button class="text" id="load-rule">Load .txt</button>
+             <input type="file" id="rule-file" accept=".txt,text/plain" hidden>
+             <button class="text" id="clear-rule">Clear</button>
+           </div>
+           <label for="rule-note" class="mono tag">Write or paste a note</label>
+           <textarea id="rule-note" rows="8" autocomplete="off" spellcheck="false" aria-describedby="rule-status" placeholder="Business: Print shop&#10;Rule: When … require … unless …"></textarea>
+           <p id="rule-status" role="status"></p>
+           <label class="rule-opt"><input type="checkbox" id="include-rule" autocomplete="off" disabled><span>I approve this rule for this job. Include it in this prompt.</span></label>
+           <button class="text" id="download-rule" disabled>Download note (.txt)</button>
+         </div>
+       </details>
+       <div class="copybar"><button class="action" id="copy">Copy full prompt</button><button class="text" id="reset">Restore example</button></div>
+       <p role="status" id="notice"></p>
+       <details id="inspect"><summary>Read the full prompt</summary><textarea readonly id="full" rows="10" autocomplete="off" aria-label="Complete skill and request"></textarea></details>
+     </div>
+   </div>
+</div></section>
+<section id="setup" class="wrap">
+  <div class="section-top"><h2>Set up a team</h2><p>Choose the route you want. The kit works without an OP8 account. AI sessions use your own provider and may incur usage costs.</p></div>
+  <div class="steps">
+    <article><h3>Open a new project</h3><p>From the extracted kit, use Python 3.9 or newer to create a separate folder. Choose one command.</p>
+      <p class="mono tag">Codex</p><pre>python3 tools/start.py codex ../my-desk</pre>
+      <p class="mono tag">Claude Code</p><pre>python3 tools/start.py claude ../my-desk</pre>
+      <p>Open <code>my-desk</code> in a new session and read <code>START.md</code>. Only keep instructions in <code>OP8-RULES.md</code> that you want that project to carry forward.</p>
+    </article>
+    <article><h3>Run the workshop</h3><p>Give a researcher, a builder and an independent reviewer the same booking decision. Four people paid. Do you have enough paid seats to book the hall?</p>
+      <p>Try a second case in a clean session. Change one fact and see if the answer changes with it.</p>
+      <a class="solid-link" href="workshop/START-HERE.html">Open the original workshop <span aria-hidden="true">↗</span></a>
+    </article>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><strong>OP8 Industries</strong><span>Operator Kit</span><a href="#top">Back to top ↑</a></div></footer>
+</body>
+</html>

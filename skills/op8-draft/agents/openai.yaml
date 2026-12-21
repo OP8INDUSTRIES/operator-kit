@@ -1,0 +1,4 @@
+interface:
+  display_name: "OP8 · Draft a reply"
+  short_description: "Write a useful reply within the promises I can make"
+  default_prompt: "Use $op8-draft to draft a customer update from these facts and limits."

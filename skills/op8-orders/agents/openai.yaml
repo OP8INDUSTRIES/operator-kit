@@ -1,0 +1,4 @@
+interface:
+  display_name: "OP8 · Check orders"
+  short_description: "Reconcile orders, exceptions and missing evidence"
+  default_prompt: "Use $op8-orders to work out which orders need attention and why."

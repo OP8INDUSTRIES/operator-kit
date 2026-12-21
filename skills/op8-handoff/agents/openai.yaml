@@ -1,0 +1,4 @@
+interface:
+  display_name: "OP8 · Hand over a job"
+  short_description: "Give the next person a decision they can verify"
+  default_prompt: "Use $op8-handoff to prepare the next person to take this job over."

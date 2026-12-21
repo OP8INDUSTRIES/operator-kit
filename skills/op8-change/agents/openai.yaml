@@ -1,0 +1,4 @@
+interface:
+  display_name: "OP8 · Check what changed"
+  short_description: "Trace a change through work that depends on it"
+  default_prompt: "Use $op8-change to find the drafts and commitments affected by this change."

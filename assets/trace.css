@@ -1,0 +1,100 @@
+/* The kit stylesheet supplies the shared masthead, type, palette and controls. */
+#back {color: var(--ink); font-size: 15px; white-space: nowrap}
+main {display: grid; grid-template-areas: "change" "report" "export"; gap: 28px; padding-block: 30px 48px}
+main > section {min-width: 0}
+h1, h2, h3 {letter-spacing: -.055em}
+h1 {font-size: clamp(29px, 10.4vw, 58px); white-space: nowrap}
+h2 {font-size: clamp(22px, 6.6vw, 32px)}
+.change {grid-area: change}
+#mode {color: var(--g); margin-bottom: 10px}
+#intro {margin: 12px 0 20px; font-size: clamp(18px, 4.5vw, 23px); max-width: 40ch}
+label {font-size: 14px; font-weight: 670; min-width: 0}
+input, select, textarea {
+  display: block; width: 100%; min-width: 0; min-height: 44px; padding: 10px 11px;
+  margin: 5px 0 0; border-radius: 3px; color: var(--ink); background: white;
+  border: 1px solid #78837c; font: 450 16px/1.35 Archivo, Arial, sans-serif;
+}
+input:user-invalid, textarea:user-invalid, select:user-invalid {border-color: var(--alert)}
+.picker {position: relative}
+.picker select {appearance: none; padding-right: 34px; text-overflow: ellipsis}
+.picker::after {
+  content: ""; pointer-events: none; width: 8px; height: 8px; position: absolute; bottom: 19px; right: 15px;
+  border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.values {display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: end; gap: 9px; margin-top: 12px}
+.values span {line-height: 44px; font-size: 20px; color: var(--g)}
+.reset-controls, .downloads, .toolbar, .dialog-controls {display: flex; align-items: center; gap: 14px; flex-wrap: wrap}
+.reset-controls {gap: 0 20px; margin: 4px 0}
+button.text {min-height: 44px}
+.hint, .export p, #message, #warning {font-size: 15px; line-height: 1.4; color: var(--slate)}
+.hint {max-width: 52ch}
+
+.ticket {grid-area: report; margin-right: 6px; align-self: start; box-shadow: 6px 6px var(--g)}
+.report {padding: 0 15px}
+.toolbar {padding: 16px 0; justify-content: space-between; border-bottom: 1px solid var(--line); gap: 10px}
+.action {min-height: 44px; padding: 10px 13px; gap: 6px; font-size: 15px}
+.action span {font-size: 20px; font-weight: 450; line-height: 1}
+#summary:focus {outline: 0}
+#message {padding: 16px 0}
+#message:empty, #unaffected-title:empty {display: none}
+#unaffected-title {border-block: 1px solid var(--line); font-size: 21px; padding: 14px 0; letter-spacing: -.04em}
+ol, ul {list-style: none; padding: 0; margin: 0}
+li {display: flex; justify-content: space-between; align-items: start; gap: 12px; padding: 17px 0}
+li + li {border-top: 1px dashed #afbeb1}
+li div {min-width: 0; overflow-wrap: anywhere}
+li h3 {font-size: 18px; letter-spacing: -.035em; line-height: 1.2}
+li p {font-size: 16px; line-height: 1.36; margin-top: 4px; white-space: pre-wrap; text-wrap: pretty}
+li .text {min-width: 44px; margin-top: -12px; text-align: right; flex-shrink: 0}
+.chain {margin-top: 8px; font-size: 14px; line-height: 1.35; font-weight: 650; color: var(--g)}
+#unaffected .chain {color: var(--slate)}
+
+.export {grid-area: export; border-top: 1px solid var(--line); padding-top: 22px}
+.export h2 {font-size: 23px}
+.export p {margin: 10px 0}
+.downloads {gap: 8px; margin-block: 15px 6px}
+.downloads button {
+  border: 1px solid var(--g); color: var(--g); border-radius: 3px; font-size: 15px;
+  padding: 8px 12px; display: flex; align-items: center; gap: 6px; min-height: 44px;
+}
+.downloads span {font-size: 18px}
+.downloads button:disabled {color: var(--slate); border-color: var(--line); cursor: default}
+.downloads button:enabled:hover {background: var(--light)}
+.export #status {font-size: 14px}
+#status:empty {display: none}
+
+dialog {width: min(460px, 91%); max-width: none; max-height: 90dvh; padding: 22px; border: 2px solid black; box-shadow: 6px 6px var(--g); color: var(--ink)}
+dialog::backdrop {background: rgb(5 42 28 / 42%)}
+dialog h2 {margin-bottom: 20px}
+dialog label {margin-block: 14px}
+dialog p {overflow-wrap: anywhere}
+.dialog-controls {justify-content: end; border-top: 1px solid var(--line); padding-top: 15px; margin-top: 20px; gap: 6px 14px}
+#remove {color: var(--alert); margin-right: auto}
+#removal .action, #leave {background: var(--alert)}
+
+@media (max-width: 360px) {
+  .report {padding-inline: 12px}
+  .toolbar {gap: 6px}
+  .toolbar h2 {font-size: 20px}
+  .toolbar .action {font-size: 14px; padding-inline: 9px}
+  #back {font-size: 13px}
+  dialog {padding: 15px}
+  .dialog-controls {gap: 6px 10px}
+  .dialog-controls .text {font-size: 14px}
+}
+@media (min-width: 781px) {
+  main {
+    grid-template-areas: "change report" "export report";
+    grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+    grid-template-rows: auto 1fr; gap: 32px 6%; padding-block: 56px 80px;
+  }
+  h1 {font-size: clamp(36px, 4.6vw, 60px)}
+  h2 {font-size: clamp(24px, 2.6vw, 34px)}
+  #intro {font-size: clamp(18px, 1.8vw, 24px); margin: 18px 0 28px}
+  .values {gap: 14px; margin-top: 16px}
+  .reset-controls {margin: 8px 0 6px}
+  .report {padding-inline: clamp(16px, 2vw, 24px)}
+  .toolbar {padding: 20px 0}
+  li {padding: 19px 0; gap: 18px}
+  li h3 {font-size: 20px}
+  .export p {max-width: 49ch}
+}

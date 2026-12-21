@@ -1,0 +1,12 @@
+{
+  "facts": {
+    "stock": {"value": "Monday", "source": "Mill schedule"},
+    "art": {"value": "Revision 3", "source": "Customer artwork file"}
+  },
+  "work": {
+    "pickup": {"text": "Promise pickup at the shop on Friday at 3 pm.", "owner": "Print lead", "depends": ["stock"]},
+    "courier": {"text": "Book the courier for pickup day at 3 pm.", "owner": "Dispatch", "depends": ["pickup"]},
+    "email": {"text": "Ask the customer to meet the driver at the shop.", "owner": "Front desk", "depends": ["pickup"]},
+    "proof": {"text": "Check the artwork proof against revision 3.", "owner": "Designer", "depends": ["art"]}
+  }
+}

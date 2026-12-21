@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>Trace a change · OP8 Operator Kit</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/kit.css">
+  <link rel="stylesheet" href="assets/trace.css">
+  <script defer src="assets/trace.js"></script>
+</head>
+<body spellcheck="false">
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><img width="76" height="22" src="assets/op8.svg" alt="OP8"><span>Operator Kit</span></div>
+      <a id="back" href="START-HERE.html">← Start here</a>
+    </div>
+  </header>
+  <noscript><p class="wrap">Turn on JavaScript for the editor or run <code>python3 tools/recheck.py demo</code> from the kit folder.</p></noscript>
+  <main class="wrap" hidden>
+    <section class="change" aria-labelledby="heading">
+      <p class="tag mono" id="mode"></p>
+      <h1 id="heading">Trace a change</h1>
+      <p class="introtext" id="intro"></p>
+      <div class="fact">
+        <label>Source
+          <input id="source" autocomplete="off" required placeholder="Store hours sign">
+        </label>
+        <div class="values">
+          <label>Old value
+            <input id="before" autocomplete="off" required placeholder="Open until 5 pm">
+          </label>
+          <span aria-hidden="true">→</span>
+          <label>New value
+            <input id="after" autocomplete="off" required placeholder="Open until 3 pm">
+          </label>
+        </div>
+      </div>
+      <div class="reset-controls">
+        <button class="text" id="reset">Start over</button>
+        <button class="text" id="sample">Load print shop example</button>
+      </div>
+      <p class="hint">Use fictional details. This page works offline and forgets your edits when you close it.</p>
+    </section>
+
+    <section class="ticket" aria-labelledby="summary">
+      <div class="ticket-top">
+        <span>Review order</span>
+        <span class="mono" id="count"></span>
+      </div>
+      <div class="report">
+        <div class="toolbar">
+          <h2 id="summary" tabindex="-1" aria-live="polite"></h2>
+          <button class="action" id="add"><span aria-hidden="true">+</span> Add job</button>
+        </div>
+        <p id="message"></p>
+        <ol id="review"></ol>
+        <h2 id="unaffected-title"></h2>
+        <ul id="unaffected"></ul>
+      </div>
+    </section>
+
+    <section class="export" aria-labelledby="export-title">
+      <h2 id="export-title">Export both files</h2>
+      <p>Save the same jobs with the old and new values. Download both before leaving this page.</p>
+      <div class="downloads">
+        <button id="export-before"><span aria-hidden="true">↓</span> before.json</button>
+        <button id="export-after"><span aria-hidden="true">↓</span> after.json</button>
+      </div>
+      <p id="status" role="status"></p>
+      <details>
+        <summary>Run the check with Python</summary>
+        <p>Keep both files in a separate folder named <code>my-files</code> beside the kit. Run this from the kit folder with Python 3.9 or newer.</p>
+        <pre>python3 tools/recheck.py ../my-files/before.json ../my-files/after.json</pre>
+        <p>This page follows one change and one link per job. The Python tool also handles multiple changes and links, including edits to jobs.</p>
+      </details>
+    </section>
+  </main>
+
+  <dialog id="job" aria-labelledby="dialog-title">
+    <h2 id="dialog-title"></h2>
+    <form id="editor" autocomplete="off">
+      <label>Draft or job
+        <textarea id="draft" rows="3" autofocus required placeholder="Offer the 4 pm pickup."></textarea>
+      </label>
+      <label>Owner
+        <input id="owner" required placeholder="Store lead">
+      </label>
+      <label class="picker">Depends on
+        <select id="dependency" required></select>
+      </label>
+      <p class="hint">Pick a fact or a job added earlier. Choose Independent if this job stands alone. The trace follows only the links you set.</p>
+      <div class="dialog-controls">
+        <button type="button" class="text" id="remove">Remove job</button>
+        <button type="button" class="text" id="cancel">Cancel</button>
+        <button type="button" class="action" id="save">Save job</button>
+      </div>
+    </form>
+    <form id="removal" hidden>
+      <p id="warning"></p>
+      <label class="picker" id="relink">Choose a replacement link
+        <select id="replacement" required></select>
+      </label>
+      <div class="dialog-controls">
+        <button type="button" class="text" id="keep">Keep editing</button>
+        <button type="button" id="delete-job" class="action">Remove job</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="discard" aria-labelledby="discard-title">
+    <h2 id="discard-title">Discard changes?</h2>
+    <p id="discard-note"></p>
+    <div class="dialog-controls">
+      <button type="button" class="text" id="stay" autofocus>Keep editing</button>
+      <button type="button" class="action" id="leave">Discard</button>
+    </div>
+  </dialog>
+</body>
+</html>

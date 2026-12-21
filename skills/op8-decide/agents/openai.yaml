@@ -1,0 +1,4 @@
+interface:
+  display_name: "OP8 · Make a decision"
+  short_description: "Test a business decision against the original facts"
+  default_prompt: "Use $op8-decide to show what I can decide now and what would change it."

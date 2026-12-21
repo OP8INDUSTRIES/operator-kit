@@ -1,0 +1,4 @@
+interface:
+  display_name: "OP8 · Keep a correction"
+  short_description: "Turn a correction into a narrow rule and two tests"
+  default_prompt: "Use $op8-rule to distil this correction and show where it stops applying."

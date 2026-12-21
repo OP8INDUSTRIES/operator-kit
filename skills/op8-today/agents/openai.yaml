@@ -1,0 +1,4 @@
+interface:
+  display_name: "OP8 · Plan the day"
+  short_description: "Find decisions that cannot wait and who owns them"
+  default_prompt: "Use $op8-today to sort these notes into decisions, work and things to watch."
