@@ -12,3 +12,7 @@ __pycache__/
 /My project/*
 !/My project/KEEP.txt
 !/My project/START.md
+/Personal context/.context-*.json
+/Personal context/.codex/
+/Personal context/.claude/
+/TITAN-backup*.json

@@ -1,8 +1,17 @@
-# Set up Operator Kit
+# Set up TITAN Personal
+
+## Use it with an existing chat
+
+Open **START-HERE.html** in the full folder on your computer. **Bring in notes** lets you ask your current AI what it can see about your preferences and the current project. Read the response and paste back only what you’re comfortable keeping. Select each line you want. Everything starts unchecked. **Make it mine** also works if you don’t have an existing chat.
+
+Choose **Share context**. Read the preview, leave out individual notes and paste it into a new chat. Try switching between two tools you already use. Ask the new one to help you continue. If the old project has nothing to do with your new task, choose **New project** first and pick the preferences to carry.
+
+A regular chat can suggest what to keep, but the dashboard cannot read your conversations or change your provider’s memory settings. To give a local agent a folder, see [the folder instructions](context.md). For the optional first-app exercise, continue below.
+
 
 ## Start in the right folder
 
-On GitHub, choose **Code → Download ZIP**. Extract the whole folder, then double-click **START-HERE.html**. Leave `assets` beside it. GitHub displays the code for an HTML file. The buttons work when you open the local file in your browser.
+On GitHub, choose **Code → Download ZIP**. Extract the whole folder, then double-click **build-an-app.html**. Leave `assets` beside it. GitHub displays the code for an HTML file. The buttons work when you open the local file in your browser.
 
 The example app, exercises and prompt builder work offline. The examples in **DESK.html** use the included files. The change editor recalculates as you type. To try one lesson in any chat, use [the garage pickup test](fresh-session.md). The AI service you choose processes what you share.
 

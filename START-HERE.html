@@ -1,92 +1,31 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>Operator Kit · OP8</title><link rel="icon" href="data:,"><link rel="stylesheet" href="assets/welcome.css"><style></style></head><body><header class="bar"><div class="wrap mast"><a class="brand" href="#course"><img src="assets/op8.svg" alt="OP8"><span>Operator Kit</span></a>
-<nav><a href="#setup" class="minor">Setup</a><a href="DESK.html">Skills ↗</a></nav></div></header>
-<main id="course">
-<div class="wrap hero">
-<div><p class="label kicker">Starter kit · On your computer</p>
-<h1>Keep what you teach AI.</h1>
-<p class="intro">Show AI how you’d answer a customer. Build a little app to track who’s waiting for a reply. Keep the instructions for the next AI you try.</p>
-<div class="actions"><button type="button" id="firstNow">Copy first message</button><a href="DESK.html#skills">Open skills ↗</a></div>
-<p class="small">Open only <b>My project</b> in Codex or Claude Code. If you cloned the kit, copy that folder outside the repository first.</p>
-<p class="small"><a href="#reply" class="replyLink">Try a reply in any chat</a> · <a href="Replies.html">See the finished example</a><span class="feedback" id="quickfeedback" role="status"></span></p></div>
-<div class="sheet demo"><header><div class="spread"><span class="label">Try the idea</span><a class="small" href="Replies.html">Finished example ↗</a></div>
-<h3>I owe you a reply</h3></header>
-<div class="row"><div><b>Sam</b><span>Send the paint samples</span></div><button type="button" class="line" data-reply aria-pressed="false">Replied</button></div>
-<div class="row"><div><b>Jo</b><span>Confirm the room</span></div><button type="button" class="line" data-reply aria-pressed="false">Replied</button></div>
-<p class="caption" id="demoStatus" role="status">Click Replied. Imagine you tapped the wrong name.</p></div>
-</div>
-<section class="wrap strip" id="setup" aria-labelledby="which"><div class="spread"><strong id="which">Have you built software with AI before?</strong>
-<div class="choice"><button class="line" id="yes" type="button">Yes, skip setup</button><button class="line" id="no" aria-expanded="false" aria-controls="guide" type="button">No, show me how</button></div></div></section>
-<section class="wrap" id="reply"><details id="garage"><summary>Try a customer reply in any chat</summary>
-<div class="twocol" style="padding-bottom:34px"><div class="copy"><h2>The part arrived. The car still has to pass a final check.</h2>
-<p>Imagine you run a garage. Your team uses a signed key tag to show the car is ready. A new assistant can’t know that unless you tell it.</p><p>Start with this made-up example in a fresh chat. Then try the same question in another chat with your note.</p></div>
-<div><div class="prompt"><p id="quick-message">I run a garage. The part came in and the repair is done. The customer asks, “Can I head over?” Draft a short reply and tell me what you’d check first. Don’t send anything.</p><button type="button">Copy question</button><span class="feedback" role="status"></span></div><p class="label" style="margin:23px 0 10px">Same question, now with your note</p><div class="prompt"><p id="again-message">At this garage, a technician signs the key tag after the final check. Only invite a customer to collect their car when you know the tag is signed. If that’s unclear, ask the desk to check. A parts delivery or a finished repair alone isn’t enough.
-
-I run a garage. The part came in and the repair is done. The customer asks, “Can I head over?” Draft a short reply and tell me what you’d check first. Don’t send anything.</p><button type="button">Copy with my note</button><span class="feedback" role="status"></span></div>
-<p style="margin-top:17px">Look for a check of the key tag. Now say the technician has signed it and the car is ready. The answer should change. If it doesn’t, you know what to fix before using this for real.</p>
-<p>Save the rule below in a note on your own device. Give it to the next AI you use. You can leave the conversation behind.</p><div class="prompt"><p id="rule-message">At this garage, a technician signs the key tag after the final check. Only invite a customer to collect their car when you know the tag is signed. If that’s unclear, ask the desk to check. A parts delivery or a finished repair alone isn’t enough.</p><button type="button">Copy just the rule</button><span class="feedback" role="status"></span></div><p></p></div></div></details></section>
-
-<section hidden class="mist block" id="guide"><div class="wrap twocol">
-<div class="copy"><p class="label kicker">On a Mac or Windows PC</p><h2>Choose your desktop app.</h2>
-<p>You only need one. Pick ChatGPT if you’re starting from scratch. Come back here after each step.</p>
-<div class="choice"><button class="line" data-app="codex" aria-pressed="true" type="button">ChatGPT · Codex</button><button type="button" class="line" data-app="claude" aria-pressed="false">Claude · Code</button></div>
-<p class="small" style="margin-top:16px">AI services have their own plans and limits. The project lives on your computer. Your AI provider can process the files and messages you give it. Use made-up names.</p></div>
-<div>
-<div id="codex">
-<h3>Open ChatGPT on your computer</h3>
-<p><a href="https://chatgpt.com/download/" target="_blank" rel="noopener noreferrer">Download ChatGPT for desktop ↗</a>. Open the installer and follow the prompts. Launch ChatGPT from Applications on Mac or Start on Windows. Sign in. Codex is available on the Free plan with usage limits.</p>
-<h3>Click Codex</h3><p>Look in the sidebar or open the ChatGPT menu near the top and choose <b>Codex</b>. Select <b>Add new project</b> beside Chats and open only <b>My project</b>. You can also press ⌘ O on Mac or Ctrl O on Windows.</p>
-<h3>Review permissions</h3><p>Check that the folder says <b>My project</b>. Start a new chat there. Choose <b>Ask for approval</b> below the message box if available. Routine edits in the folder can still happen without a prompt.</p>
-<p class="small"><a href="https://learn.chatgpt.com/docs/app" target="_blank" rel="noopener noreferrer">OpenAI desktop guide ↗</a> &nbsp; <a href="https://learn.chatgpt.com/docs/agent-approvals-security" target="_blank" rel="noopener noreferrer">Permissions ↗</a></p>
-</div>
-<div id="claude" hidden>
-<h3>Open Claude on your computer</h3>
-<p><a href="https://claude.com/download" target="_blank" rel="noopener noreferrer">Download Claude for desktop ↗</a>. Run the installer and follow the prompts. Launch Claude from Applications on Mac or Start on Windows. Sign in. The Code tab requires a paid Claude plan with a personal Claude account. If you see an upgrade screen, you can switch to Codex above.</p>
-<h3>Click Code</h3>
-<p>Find <b>Code</b> at the top of the sidebar. Hover over the icons to see their names. Near the message box, choose the first option under <b>Local</b>. Use the folder button beside it, select <b>Open folder…</b> and pick only <b>My project</b>.</p>
-<h3>Review permissions</h3><p>Choose <b>Manual</b> near the message box so you can review edits. Leave the suggested model selected. Claude Code comes with the desktop app.</p>
-<p class="small"><a href="https://code.claude.com/docs/en/desktop-quickstart" target="_blank" rel="noopener noreferrer">Claude desktop guide ↗</a></p>
-</div>
-<div class="note" style="margin-top:24px"><b>When a permission box pops up</b><p style="margin-top:8px">Allow access to <b>My project</b> only after you’ve checked the two notes inside. Allow it to read those notes and create <b>Replies.html</b> there. If it asks for your whole drive, email, an install, or something you don’t recognise, decline and ask why. You can leave Full access off.</p></div>
-<button type="button" id="back" style="margin-top:22px">Back to the kit ↓</button>
-</div></div></section>
-<section class="mist block" id="kit"><div class="wrap twocol">
-<div class="copy"><p class="label kicker">Your first project</p><h2>Give AI the folder.</h2><p>Find <b>My project</b> in the extracted kit. If you used Git, copy it outside the repository and work in the copy.</p><p>Check the two notes, <b>START.md</b> and <b>KEEP.txt</b>. Open only that folder in Codex or Claude Code. Paste this message.</p><div class="actions"><button type="button" class="text" id="need">Show me where to click</button></div></div>
-<div><div class="prompt"><p id="first-message">Read START.md in this folder and build my first version. Explain how I can try it.</p><button type="button">Copy first message</button><span class="feedback" role="status"></span></div>
-<p style="margin-top:19px">Double-click the new <b>Replies.html</b> inside <b>My project</b>. Add two reminders for Sam, “Send the samples” and “Confirm the room”. Mark only “Send the samples” <b>Replied</b>. “Confirm the room” should still be waiting.</p>
-<p class="small">The <a href="Replies.html">finished example</a> beside this guide has its own list. Your changes go in <b>My project</b>.</p></div>
-</div></section>
-<section class="wrap block twocol" id="next"><div class="copy"><p class="label kicker">The part worth keeping</p><h2>Now change your mind.</h2><p>You hit Replied by mistake. Instead of starting over, tell AI what happened. Then give a new chat a way to check the fix.</p></div>
-<div>
-<details><summary>Give me an Undo button</summary><div><div class="prompt"><p id="change-message">I clicked Replied by mistake. Save a copy of Replies.html in this folder, then update the original. Put an Undo button beside each reminder in Replied. It should work even after I close and reopen the app. Bring back only that reminder. Keep my saved list and stay in this folder.</p><button type="button">Copy message</button><span class="feedback" role="status"></span></div>
-<p style="margin-top:15px">Close the tab. Open the same <b>Replies.html</b> in the same browser. In <b>Replied</b>, click <b>Undo</b> beside “Send the samples”. Check <b>Waiting on me</b>. Both reminders should appear once. If the list disappeared, check for a saving warning and tell AI what happened.</p></div></details>
-<details><summary>Keep what I just taught it</summary><div><p>Once the fix works, ask AI to write it down. Approve only the change to <b>KEEP.txt</b>. Read it yourself before sharing it.</p><div class="prompt"><p id="keep-message">In KEEP.txt, save this instruction for this app only. I want to be able to undo marking a reply done, even after I reload. Undo should bring back just that reminder. Leave everything else alone. Leave out names and messages. Show me the words you saved.</p><button type="button">Copy message</button><span class="feedback" role="status"></span></div></div></details>
-<details><summary>Try another chat or another AI</summary><div><p>Open the same project folder in a new chat. If you switch tools, give the new one this folder too. You decide which files it gets. You can leave the old conversation behind.</p><div class="prompt"><p id="verify-message">Read KEEP.txt and inspect Replies.html. I marked one of Sam’s two reminders Replied by mistake and reopened the app. What should I be able to do now? Check whether it works. Tell me what you could actually verify. Leave the files alone.</p><button type="button">Copy message</button><span class="feedback" role="status"></span></div><p style="margin-top:16px">Look for a check of the second reminder as well as Undo. Try it yourself. If you get the same good result without the note, you’ve learned that you can leave this instruction out.</p></div></details>
-<details><summary>Something went wrong</summary><div><p>If AI asks to install anything, shows a read-only warning or can’t find a file, stop there. Make sure <b>START.md</b> and <b>KEEP.txt</b> are visible inside your <b>My project</b> folder. Then paste this.</p><div class="prompt"><p id="rescue-message">I’m stuck. Please check whether we have the right folder and whether Replies.html exists. Explain the next click in plain English. If you need a permission, explain what for and wait. Do not install, publish or delete anything.</p><button type="button">Copy message</button><span class="feedback" role="status"></span></div><p style="margin-top:15px">A copy of the app protects the code. Your list lives in the browser. If saving is unavailable, try Undo before closing the tab. For a version with a separate list backup, try the <a href="Replies.html">finished example</a>.</p></div></details>
-</div></section>
-
-<section class="wrap block twocol" id="tools">
-<div class="copy"><p class="label kicker">Already building with AI</p><h2>Start with your own work.</h2>
-<p>Give a customer a clear answer when a delivery slips. Save the instruction you keep repeating and use it with your next draft.</p></div>
-<div><div class="actions"><a class="btn" href="DESK.html#decide">Try a business decision →</a></div><ul class="list"><li><a href="DESK.html#rule">Write a rule and keep a copy</a></li><li><a href="trace.html">Find what changes when a delivery slips</a></li><li><a href="DESK.html#setup">Install all eight skills in a new project</a></li><li><a href="workshop/START-HERE.html">Open the original three-agent workshop</a></li></ul></div></section>
-</main>
-<footer><div class="wrap spread"><span>OP8 Industries · Vancouver</span><a href="DESK.html">All skills</a><a href="#course">Back to the kit ↑</a></div></footer>
-<script>'use strict';
-const id=key=>document.getElementById(key);
-function jump(key){const el=id(key); if(el){el.setAttribute('tabindex','-1');el.focus({preventScroll:true});el.scrollIntoView({block:'start'});}}
-async function copyText(text,el,notice){
- let ok=false;
- try{await navigator.clipboard.writeText(text);ok=true}catch{}
- if(!ok){const range=document.createRange();range.selectNodeContents(el);const s=window.getSelection();s.removeAllRanges();s.addRange(range);try{ok=document.execCommand('copy')}catch{}if(ok)s.removeAllRanges()}
- notice.textContent=ok?'Copied. Paste it into your AI chat.':'The text is selected. Choose Copy on your device.';
-}
-document.querySelectorAll('.prompt button').forEach(b=>b.addEventListener('click',()=>{const box=b.closest('.prompt'),p=box.querySelector('p');copyText(p.innerText,p,box.querySelector('.feedback'))}));
-
-function showSetup(on){id('garage').open=false;id('guide').hidden=!on;id('no').setAttribute('aria-expanded',String(on));jump(on?'guide':'kit')}
-id('no').onclick=()=>showSetup(true);id('yes').onclick=()=>showSetup(false);id('need').onclick=()=>showSetup(true);id('back').onclick=()=>showSetup(false);
-for(const k of document.querySelectorAll('[data-app]'))k.onclick=()=>{for(const a of document.querySelectorAll('[data-app]')){const sel=a===k;a.setAttribute('aria-pressed',String(sel));id(a.dataset.app).hidden=!sel}};
-for(const b of document.querySelectorAll('[data-reply]'))b.onclick=()=>{const done=b.parentElement.classList.toggle('done');b.textContent=done?'Undo':'Replied';b.setAttribute('aria-pressed',String(done));const name=b.parentElement.querySelector('b').textContent;id('demoStatus').textContent=done?'Changed your mind? Tap Undo beside '+name+'. No message was sent.':name+' is back on the list. The other reminder stayed where it was.'};
-const early=id('firstNow');if(early)early.onclick=async()=>{const p=id('first-message'),note=id('quickfeedback');await copyText(p.innerText,p,note);if(!note.textContent.startsWith('Copied')){p.nextElementSibling.nextElementSibling.textContent=note.textContent;p.scrollIntoView({block:'center'})}};
-function direct(){if(location.hash==='#reply'){id('garage').open=true;jump('reply')}}
-window.addEventListener('hashchange',direct);direct();
-for(const a of document.querySelectorAll('.replyLink'))a.addEventListener('click',()=>{id('garage').open=true});
-</script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>TITAN Personal · OP8</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="assets/titan.css" />
+  </head>
+  <body>
+    <noscript
+      >This dashboard needs JavaScript. You can also use the plain files in Personal context and follow
+      START.md.</noscript
+    >
+    <div id="shell">
+      <aside id="rail" aria-label="Workspace"></aside>
+      <button id="scrim" aria-label="Close menu" hidden></button>
+      <div id="workspace">
+        <header id="topbar"></header>
+        <main id="main"></main>
+      </div>
+    </div>
+    <input type="file" accept=".json,application/json" hidden id="restoreFile" />
+    <dialog id="panel" aria-labelledby="heading"></dialog>
+    <div id="notice" hidden role="status"></div>
+    <script src="assets/folder.js"></script>
+    <script src="assets/titan.js"></script>
+  </body>
+</html>
