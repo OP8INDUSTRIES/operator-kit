@@ -1,10 +1,19 @@
 # Set up TITAN Personal
 
+## Pick your starting point
+
+- **Organize things yourself.** Open **START-HERE.html → Board**. Choose **New project**, name it and choose **Add task**. You can edit, move, reorder and finish tasks by hand. Each project has its own board. No AI account required.
+- **Use the AI you pay for.** Our walkthrough for opening a folder in Codex or Claude Code uses one paid plan, such as ChatGPT Plus or Claude Pro. Choose the app under **My dashboard**. Sign in through the provider’s app and use its normal plan allowance. No API key required. **Share context** lets you switch apps for just one handoff.
+- **Use an AI on your computer.** You can paste into any local chat. To ask a model directly from this dashboard, follow [the Ollama and LM Studio guide](local-ai.md). This doesn’t require a paid plan.
+- **Just getting started?** Follow [our desktop walkthrough](https://op8.ai/learn/#agents) to install an app, give it a project folder and check its permissions.
+
 ## Use it with an existing chat
 
 Open **START-HERE.html** in the full folder on your computer. **Bring in notes** lets you ask your current AI what it can see about your preferences and the current project. Read the response and paste back only what you’re comfortable keeping. Select each line you want. Everything starts unchecked. **Make it mine** also works if you don’t have an existing chat.
 
 Choose **Share context**. Read the preview, leave out individual notes and paste it into a new chat. Try switching between two tools you already use. Ask the new one to help you continue. If the old project has nothing to do with your new task, choose **New project** first and pick the preferences to carry.
+
+To focus on one task, choose **Use in chat** on its card. By default that preview leaves out your other tasks, preferences and project notes. Select anything you want to add. The next regular handoff starts with no tasks selected.
 
 A regular chat can suggest what to keep, but the dashboard cannot read your conversations or change your provider’s memory settings. To give a local agent a folder, see [the folder instructions](context.md). For the optional first-app exercise, continue below.
 
@@ -64,3 +73,5 @@ python3 tools/reconcile.py demo --json
 ```
 
 If you edit the skills or example data, refresh the offline guide with `python3 tools/pack.py` and run the tests again. The scenarios have specific teaching copy. Review it when changing the fixtures. The packaged demo data is a snapshot and the command-line tools read files at run time.
+
+The optional browser checks use a temporary profile and sample notes. If you have Node, Playwright and Chromium installed, run `node tests/dashboard.cjs` and `node tests/board.cjs`. The local model tests in the Python suite use simulated responses on the loopback interface.

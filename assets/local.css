@@ -1,0 +1,111 @@
+.planIntro {
+  font-size: 15px;
+  margin: -3px 4px;
+  color: var(--dim);
+}
+.planIntro .link {
+  padding: 2px 4px;
+  min-height: unset;
+}
+.banner .group {
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+.banner .group button {
+  margin-top: 0;
+}
+.banner .group button + button {
+  color: #effbf4;
+  border-color: #ffffff60;
+  background: #08372dc7;
+}
+.banner .group button + button:hover {
+  background: #266554;
+}
+.localBox {
+  padding: 18px;
+  border: 1px solid var(--edge);
+  background: var(--soft);
+  border-radius: 14px;
+}
+.localBox .group,
+.localBox button,
+.chatLink,
+#aiAction:not(:empty),
+#answerBox {
+  margin-top: 14px;
+}
+.localBox .group button {
+  margin: 0;
+}
+.localBox pre {
+  background: white;
+  max-height: 40vh;
+  overflow: auto;
+}
+.chatLink {
+  display: inline-block;
+  font-size: 15px;
+  font-weight: 600;
+}
+#localStatus:not(:empty),
+#draftError:not(:empty) {
+  margin-top: 12px;
+  font-size: 15px;
+  color: #87452c;
+}
+#localScope,
+#defaultHelp,
+.localBox p {
+  line-height: 1.5;
+}
+#defaultHelp {
+  margin: 8px 0;
+}
+#aiAction details p,
+#localGuide p {
+  font-size: 15px;
+  margin: 12px 0;
+  color: var(--dim);
+}
+#aiAction,
+#aiAction select {
+  min-width: 0;
+}
+#answerBox {
+  scroll-margin-bottom: 115px;
+}
+@media (max-width: 480px) {
+  .localBox {
+    padding: 14px;
+  }
+  .banner .group {
+    gap: 7px;
+  }
+  .banner .group button {
+    font-size: 13px;
+    padding: 9px 10px;
+  }
+}
+
+/* Read the whole handoff with a single scroll, including on a phone. */
+#panel #preview {
+  max-height: none;
+  overflow: visible;
+}
+
+#panel .feedback.success {
+  color: var(--green);
+}
+#taskHint {
+  border-left: 3px solid #c5a050;
+  background: #fcf8ee;
+  padding: 10px 12px;
+  color: #644e22;
+}
+#client,
+#taskSelect,
+#defaultClient,
+#localModel {
+  min-height: 44px;
+}

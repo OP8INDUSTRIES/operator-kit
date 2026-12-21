@@ -7,6 +7,7 @@
     files = window.FolderBridge;
   const paths = {
     home: 'M3 10 12 3l9 7v10H3z M9 20v-7h6v7',
+    board: 'M3 3h18v18H3z M9 3v18 M15 3v18 M3 10h6 M9 14h6 M15 8h6',
     user: 'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-1q0-6 8-6t8 6v1',
     review: 'M3 14 6 5h12l3 9v6H3z M3 14h5l2 3h4l2-3h5',
     history: 'M3 11a9 9 0 1 1 2 7M3 5v6h6 M12 7v5l3 2',
@@ -94,6 +95,25 @@
         )
           fail();
         list(p.notes);
+        // Older dashboards and backups predate the board.
+        if (p.cards === undefined) p.cards = [];
+        if (
+          !Array.isArray(p.cards) ||
+          p.cards.length > 200 ||
+          !p.cards.every(
+            (c) =>
+              c &&
+              isId(c.id) &&
+              validString(c.title, 130) &&
+              c.title.trim() &&
+              typeof c.detail === 'string' &&
+              c.detail.length <= 900 &&
+              !/[\0\r]/.test(c.detail) &&
+              ['todo', 'doing', 'done'].includes(c.status),
+          ) ||
+          new Set(p.cards.map((c) => c.id)).size !== p.cards.length
+        )
+          fail();
       });
       if (
         new Set(d.projects.map((p) => p.id)).size !== d.projects.length ||
@@ -102,6 +122,7 @@
         fail();
     }
     if (!s || s.version !== 1 || !Array.isArray(s.history) || s.history.length > 30) fail();
+    if (s.client !== undefined && !window.TitanLocal.clients.includes(s.client)) fail();
     state(s);
     for (const h of s.history) {
       if (!h || !validString(h.label, 180) || !validString(h.at, 40) || !Number.isFinite(Date.parse(h.at)))
@@ -176,10 +197,12 @@
   function fail(err) {
     const msg = err.name === 'AbortError' ? 'Nothing changed.' : err.message || 'Please try again.';
     if (panel.open) {
+      $('err').classList.remove('success');
       $('err').textContent = msg;
     } else showNotice(msg);
   }
   function dialog(title, html, buttons, wide = false) {
+    window.TitanLocal.reset();
     panel.onchange = null;
     panel.className = wide ? 'wide' : '';
     panel.innerHTML = `<div class="inner"><div class="head"><h2 id="heading">${esc(title)}</h2>${iconBtn('close', 'Close', 'close')}</div>${html}</div><div class="buttons"><span class="feedback" role="alert" id="err"></span>${buttons}</div>`;
@@ -265,6 +288,7 @@
   }
   const views = {
     home: 'Overview',
+    board: 'Board',
     profile: 'Preferences',
     review: 'Review',
     history: 'History',
@@ -288,7 +312,7 @@
     if (!p && page === 'project') page = 'home';
     $('rail').innerHTML =
       `<div class="logo">${mark}<strong>TITAN</strong><small>Personal</small><button id="closeMenu" data-act="menu" class="quiet icon" aria-label="Close navigation">${ico('close')}</button></div>
- <nav>${nav('Overview', 'home', 'home')}${nav('Preferences', 'profile', 'user')}${nav('Review', 'review', 'review')}${!disk ? nav('History', 'history', 'history') : ''}</nav>
+ <nav>${nav('Overview', 'home', 'home')}${nav('Board', 'board', 'board')}${nav('Preferences', 'profile', 'user')}${nav('Review', 'review', 'review')}${!disk ? nav('History', 'history', 'history') : ''}</nav>
  <div class="projects"><div class="head"><span class="eyebrow">${disk ? 'Linked folder' : 'Projects'}</span>${disk ? '' : iconBtn('new', 'New project', 'plus')}</div>
  ${data.projects.map((v, i) => `<button class="nav ${v === p && page === 'project' ? 'active' : ''}" data-act="project" data-v="${v.id}"><span class="dot" style="background:${colors[i % colors.length]}"></span><span class="title">${esc(v.name)}</span></button>`).join('')}
  ${!data.projects.length ? btn('new', 'New project', 'plus', 'nav') : ''}</div>
@@ -306,12 +330,54 @@
       {
         home: overview,
         project: projectView,
+        board: () => '<div id="manualBoard"></div>',
         profile: preferences,
         review: reviewView,
         settings: settings,
         setup: guide,
         history: historyView,
       }[page]();
+    if (page === 'board') drawBoard();
+  }
+  function openBoard(id) {
+    if (disk || !data.projects.some((p) => p.id === id)) return;
+    data.active = id;
+    persist();
+    finish('board');
+    window.scrollTo(0, 0);
+  }
+  function drawBoard() {
+    const root = $('manualBoard');
+    if (disk) {
+      root.innerHTML =
+        '<section class="card cut"><h2>Your board stays in the dashboard</h2><p>Folder agents can use the notes in your folder. Your tasks stay separate. Exit the folder to return to the board you were using.</p>' +
+        btn('backBoard', 'Return to my board', 'board', 'primary') +
+        '</section>';
+      return;
+    }
+    const project = active();
+    const selected = project
+      ? { id: project.id, name: project.name, cards: clone(project.cards || []) }
+      : null;
+    const current = () => project && project === active() && page === 'board' && !disk && root.isConnected;
+    window.drawBoard(root, selected, {
+      projects: data.projects.map(({ id, name }) => ({ id, name })),
+      newProject: () => projectForm(false),
+      switchProject: openBoard,
+      save: async (cards, label) => {
+        if (!current()) throw Error('Reopen the board to edit the current project.');
+        await commit(
+          label,
+          (s) => {
+            active(s).cards = clone(cards);
+          },
+          'board',
+        );
+      },
+      share: (id) => {
+        if (current() && project.cards?.some((c) => c.id === id)) share(id);
+      },
+    });
   }
   function title(text, i, more = '', tone = '') {
     return `<div class="head"><div class="row"><span class="labelicon ${tone}">${ico(i)}</span><h2>${esc(text)}</h2></div>${more}</div>`;
@@ -358,8 +424,10 @@
     return `<section class="banner">${ribbon()}<div class="eyebrow">${new Date().toLocaleDateString('en', { weekday: 'long', month: 'long', day: 'numeric' })}</div>
  <h1>${fresh ? 'Your AI, on your terms.' : disk ? 'Your project folder.' : data.name ? 'Welcome back' + name + '.' : 'Pick up where you left off.'}</h1>
  <p>${fresh ? 'Keep the things you’re tired of repeating. Choose what follows you to ChatGPT, Claude or any other AI.' : 'Your preferences travel with you. The details of each project stay separate.'}</p>
- ${fresh ? btn('welcome', 'Make it mine', 'arrow') : disk ? '' : btn('new', 'New project', 'plus')}</section>
+ <div class="group">${fresh ? btn('welcome', 'Make it mine', 'arrow') : disk ? '' : btn('new', 'New project', 'plus')}${disk ? '' : btn('view', 'Open board', 'board', '', 'board')}</div></section>
+ ${fresh && window.TitanLocal.available ? '<section class="card reviewCard"><span class="labelicon">' + ico('folder') + '</span><div class="reviewBody"><h3>Your local AI launcher is open</h3><p>Already have a dashboard? This address has its own copy. Open your private backup here to bring your projects over.</p></div>' + btn('import', 'Open backup', 'arrow') + '</section>' : ''}
  ${fresh ? '<section class="card reviewCard"><span class="labelicon">' + ico('star') + '</span><div class="reviewBody"><h3>Already use AI?</h3><p>Ask your current AI what’s worth carrying over. You choose which lines to keep.</p></div>' + btn('interview', 'Bring in notes', 'arrow') + '</section>' : ''}
+ ${fresh ? '<p class="planIntro">Our Codex or Claude Code walkthrough uses one paid plan you already have. The board works on its own. ' + btn('view', 'Choose your AI', 'arrow', 'link', 'setup') + '</p>' : ''}
  <div class="grid">${prefCard(true)}${projectCard(true)}</div>${pendingCard()}
  <div class="group">${btn('view', 'How to use this with your AI', 'book', 'link', 'setup')}${disk ? '' : btn('backup', 'Save a private backup', '', 'quiet')}</div>`;
   }
@@ -370,7 +438,7 @@
     const p = active();
     return `<div class="sub"><h1>${esc(p.name)}</h1><p>You’re working here now. Share only what this project needs.</p></div>
  <div class="grid">${projectCard(false)}${prefCard(true)}</div>
- <div class="group">${!disk ? btn('rename', 'Project settings', 'settings') + btn('leave', 'Use preferences only') + btn('new', 'New project', 'plus') : btn('connect', 'Start another folder', 'folder')}</div>${pendingCard()}`;
+ <div class="group">${!disk ? btn('view', 'Open board', 'board', 'primary', 'board') + btn('rename', 'Project settings', 'settings') + btn('leave', 'Use preferences only') + btn('new', 'New project', 'plus') : btn('connect', 'Start another folder', 'folder')}</div>${pendingCard()}`;
   }
 
   function val(id) {
@@ -469,12 +537,12 @@
  <p class="caption">Only shown on your dashboard.</p>
  ${area('personal', 'How do you like to be helped?', 'For example, give me one step at a time and let me try it.')}
  ${input('projectName', 'What are you working on? (optional)', 'Give a project a name', '', 65)}
- <p class="caption">Saved in this browser when available. No sign-in or connection to an AI service. Keep secrets and sensitive details out.</p>`,
+ <p class="caption">Saved in this browser when available. Nothing goes to your AI automatically. Keep secrets and sensitive details out.</p>`,
       btn('close', 'Later', '', 'quiet') + btn('saveWelcome', 'Save and continue', 'check', 'primary'),
     );
   }
   function makeProject(name, first = '', exclude = []) {
-    return { id: uid(), name, notes: first ? [note(first)] : [], exclude };
+    return { id: uid(), name, notes: first ? [note(first)] : [], cards: [], exclude };
   }
   function project(id) {
     if (!data.projects.some((p) => p.id === id)) return;
@@ -572,7 +640,7 @@
     restoreTarget = clone(d);
     dialog(
       'Return to this version?',
-      `<p>This restores your preferences and all projects together. The current version will stay in History. Files you’ve shared elsewhere won’t change.</p>`,
+      `<p>This restores your preferences, projects and boards together. The current version will stay in History. Files you’ve shared elsewhere won’t change.</p>`,
       btn('close', 'Cancel') +
         btn('restoreVersion', undo ? 'Undo change' : 'Restore version', 'history', 'primary'),
     );
@@ -580,46 +648,70 @@
   function settings() {
     return `<div class="sub"><h1>My dashboard</h1><p>Manage your local copy. No cloud account or automatic sharing.</p></div>
  <section class="card cut"><h2>Personalize</h2>${input('userName', 'Name on the dashboard', 'Your first name', data.name, 60)}<p class="caption">Your name here stays out of handoffs.</p>${btn('saveName', 'Save name', 'check', 'link')}</section>
- <section class="card cut"><h2>Back up or move your notes</h2><p>Use the same browser and file when you return. Moving the dashboard, clearing this browser or using private browsing can cause you to lose saved notes. Save a backup before switching versions.</p><p>A backup contains all projects, pending suggestions and history in plain text. Keep it private. Share context sends only the notes you select to a file or your clipboard.</p>
+ ${aiChoice()}
+ <section class="card cut"><h2>Back up or move your notes</h2><p>Use the same browser and file when you return. Moving the dashboard, clearing this browser or using private browsing can cause you to lose saved notes. Save a backup before switching versions.</p><p>A backup includes boards, all projects, pending suggestions and history in plain text. Keep it private. When you change browsers or open the local AI launcher for the first time, open your backup there to bring everything over.</p>
  <div class="group">${btn('backup', 'Save a private backup', 'folder')}${btn('import', 'Open backup')}</div></section>
  <section class="card cut"><h2>Remove local data</h2><p>Erase the saved dashboard and its history in this browser. Other copies, shared files and connected folders remain as they are.</p>${btn('reset', 'Erase this dashboard', '', 'quiet red')}</section>`;
   }
   const agentPrompt =
     'Read START.md in this folder and use my approved preferences and project notes. Ask what I want to do next. When I correct something worth keeping, suggest a short update for my review. Never change my approved notes yourself.';
+  function aiChoice() {
+    const app = (disk ? local : data).client || (window.TitanLocal.available ? 'Ollama' : 'ChatGPT');
+    return `<section class="card cut"><h2>Use your own AI</h2><p>For the guided setup with Codex or Claude Code, you need one paid AI plan, such as ChatGPT Plus or Claude Pro. Sign in through the app you already use. Your usual limits apply. TITAN doesn’t need your password or an API key.</p>
+      <label for="defaultClient">Start my handoffs with</label><select id="defaultClient" ${disk ? 'disabled' : ''}>${window.TitanLocal.options(app)}</select>
+      <p id="defaultHelp" class="caption" role="status">${disk ? 'Exit the folder to change your default.' : window.TitanLocal.tip(app)}</p>
+      <p>Prefer to work by hand? Use <b>Board</b> to add, edit or move tasks and <b>Preferences</b> to change your notes. The board and a model running on your computer both work without a subscription.</p>
+      <details id="localGuide" ${window.TitanLocal.isLocal(app) ? 'open' : ''}><summary>Use Ollama or LM Studio on this computer</summary>${window.TitanLocal.guide()}</details>
+      <div class="group">${btn('view', 'Open board', 'board', '', 'board')}${btn('share', 'Share context', 'send', 'primary')}</div>
+      </section>`;
+  }
   function guide() {
     return `<div class="sub"><h1>Take your context with you</h1><p>ChatGPT and Claude have their own memory features. If one app already remembers what you need, that may be enough. Use this dashboard when you want to choose what goes into a different chat, project or assistant.</p></div>
+ ${aiChoice()}
  <section class="card cut"><h2>Start with any chat</h2><p>Add a preference and a project note. Click <b>Share context</b>, uncheck anything you don’t want to share, and copy the preview into a new chat. You can also save it as a text file and attach it if your AI supports that.</p><p>When you correct your AI, ask for one short update. Bring just that line back to <b>Review</b>. Choose whether to add it, replace an older note or leave it out.</p><p>Switch tools and ask where to continue. Start a new project too. You should see the preferences you picked, without the old project’s details.</p>
- <div class="group">${btn('share', 'Share context', 'send', 'primary')}${btn('view', 'Review a change', 'review', '', 'review')}</div></section>
+ <div class="group">${btn('view', 'Review a change', 'review', '', 'review')}</div></section>
  <section class="card cut"><h2>Have you built software with AI before?</h2>
  <p>Already using local agents? Copy <b>Personal context</b> outside the kit and rename it <b>My AI</b>. Open only that copy as a project. Use Connect folder here to review changes. Optional hooks and terminal commands are in the docs folder.</p>
  <details><summary>No, show me where to click</summary>
  <p>For a normal chat, just use the steps above. To let an agent help maintain files, use a Mac or Windows computer. Open the kit and copy the whole <b>Personal context</b> folder into Documents. Rename the copy <b>My AI</b>. Check what’s inside. Choose one desktop app.</p>
  <h3>ChatGPT with Codex</h3><p><a href="https://chatgpt.com/download/" target="_blank" rel="noreferrer">Install ChatGPT for desktop</a> and sign in. Choose <b>Codex</b> in the sidebar or ChatGPT menu. Choose <b>Add new project</b>, then the copied folder. Choose <b>Ask for approval</b> if available.</p>
- <h3>Claude Code</h3><p><a href="https://claude.com/download" target="_blank" rel="noreferrer">Install Claude for desktop</a> and sign in. Click <b>Code</b>, choose <b>Local</b>, then use the folder button and <b>Open folder…</b>. Choose the copy and select <b>Manual</b> to review edits. An eligible paid plan may be required.</p>
+ <h3>Claude Code</h3><p><a href="https://claude.com/download" target="_blank" rel="noreferrer">Install Claude for desktop</a> and sign in. Click <b>Code</b>, choose <b>Local</b>, then use the folder button and <b>Open folder…</b>. Choose the copy and select <b>Manual</b> to review edits. Choose your subscription when signing in.</p>
  <p>Allow access to the copied project only. Read permission prompts. Decline requests for your drive, email or unrelated services. Some edits can still happen without a prompt. The provider may process files it can access.</p>
  ${btn('view', 'Back to the dashboard', 'arrow', 'link', 'home')}</details>
  <h3 class="spacer">Start a chat in the copied folder</h3><pre id="agentText">${agentPrompt}</pre><div class="group">${btn('agentCopy', 'Copy first message', 'copy')}${btn('connect', 'Connect folder', 'folder')}</div>
  <p class="caption spacer">A folder needs to be opened again after a refresh. Browser chats can’t write into your files through this dashboard. Agents may miss instructions. Check what changed.</p></section>
  <section class="card cut"><h2>Keep the right things private</h2><p>This app runs locally. A browser or folder on a shared computer is not a vault. Anyone with access to those files may read the notes. An agent with folder access can also read pending suggestions. Use only information you’re comfortable giving that provider. Review each app’s own memory settings separately.</p></section>
- <section class="card cut"><h2>Optional exercises</h2><div class="mininav"><a href="build-an-app.html">Build a first app</a><a href="DESK.html">Business skills</a><a href="workshop/START-HERE.html">Three-agent workshop</a></div></section>`;
+ ${window.TitanLocal.available ? '' : `<section class="card cut"><h2>Optional exercises</h2><div class="mininav"><a href="build-an-app.html">Build a first app</a><a href="DESK.html">Business skills</a><a href="workshop/START-HERE.html">Three-agent workshop</a></div></section>`}`;
   }
-  function share() {
+  function share(task = '') {
     const p = active();
     dialog(
       'Share context',
-      `${!data.prefs.length && !active() ? '<div class="note spacer">You have no notes yet. ' + btn('interview', 'Bring in notes from a chat', '', 'link') + ' or ' + btn('edit', 'add a preference', '', 'link', 'profile') + '</div>' : ''}<p>Choose what the next AI will see. Nothing goes to a provider until you paste or attach it.</p>
- <p class="caption">${disk ? 'These selections apply to this preview only. A folder agent can read every file you let it open.' : 'Selections stay with this project for next time.'}</p>
- <label for="client">Where are you continuing?</label><select id="client"><option>ChatGPT</option><option>Claude</option><option>Codex</option><option>Gemini</option><option>Another AI</option></select>
+      `${!data.prefs.length && !active() ? '<div class="note spacer">You have no notes yet. ' + btn('interview', 'Bring in notes from a chat', '', 'link') + ' or ' + btn('edit', 'add a preference', '', 'link', 'profile') + '</div>' : ''}<p>Review the message before you use it. Nothing is sent automatically.</p>
+ <p class="caption">${task ? 'Only this task is selected. Add notes below if you want them. These choices apply once.' : disk ? 'These selections apply to this preview only. A folder agent can read every file you let it open.' : 'Selections stay with this project for next time.'}</p>
+ <label for="client">Where are you continuing?</label><select id="client">${window.TitanLocal.options((disk ? local : data).client || (window.TitanLocal.available ? 'Ollama' : 'ChatGPT'))}</select>
  <div id="clientTip" class="caption"></div>
- <details open><summary>My preferences</summary>${data.prefs.map((n) => tick('p-' + n.id, n.text, included(n))).join('') || '<p>No preferences saved.</p>'}</details>
- ${p ? `<details open><summary>${esc(p.name)}</summary>${tick('useProject', 'Include this project', !p.omit)}<div id="projectItems">${p.notes.map((n) => tick('n-' + n.id, n.text, !n.omit)).join('')}</div></details>` : ''}
+ ${p?.cards?.length ? `<label for="taskSelect">Task to include</label><select id="taskSelect"><option value="">Leave my board out</option>${p.cards.map((c) => `<option value="${c.id}" ${task === c.id ? 'selected' : ''}>${esc(c.title)}</option>`).join('')}</select>` : ''}
+ <details open><summary>My preferences</summary>${data.prefs.map((n) => tick('p-' + n.id, n.text, !task && included(n))).join('') || '<p>No preferences saved.</p>'}</details>
+ ${p ? `<details open><summary>${esc(p.name)}</summary>${tick('useProject', task ? 'Add the project name and choose notes' : 'Include this project', !task && !p.omit)}<div id="projectItems">${p.notes.map((n) => tick('n-' + n.id, n.text, !task && !n.omit)).join('')}</div></details>` : ''}
  ${tick('requestUpdate', 'Ask the AI to suggest a useful update when I correct it', true)}
- <h3 class="spacer">Exactly what you’ll share</h3><pre id="preview"></pre><p class="caption">Your private backup, other projects and pending suggestions stay out. Your AI service can still use its own memory.</p>`,
+ <div id="taskHint" class="caption spacer" hidden>Does the task have all the details your AI will need? No project notes are included yet.</div><h3 class="spacer">Exactly what you’ll share</h3><pre id="preview"></pre><p class="caption">Your private backup, other projects and pending suggestions stay out. Your AI service can still use its own memory.</p>
+ <div id="aiAction"></div>`,
       btn('saveBrief', 'Save as text') + btn('copyBrief', 'Copy for chat', 'copy', 'primary'),
       true,
     );
+    let updateChoice = task ? false : undefined;
+    $('requestUpdate').checked = !task && !window.TitanLocal.isLocal($('client').value);
     panel.onchange = (e) => {
-      if (!disk && e.target.type === 'checkbox' && e.target.id !== 'requestUpdate') {
+      if (e.target.id === 'requestUpdate') updateChoice = e.target.checked;
+      if (e.target.id === 'client')
+        $('requestUpdate').checked = updateChoice ?? !window.TitanLocal.isLocal(e.target.value);
+      if (
+        !['client', 'requestUpdate', 'useProject', 'taskSelect'].includes(e.target.id) &&
+        !/^[pn]-/.test(e.target.id)
+      )
+        return;
+      if (!disk && !task && e.target.type === 'checkbox' && e.target.id !== 'requestUpdate') {
         if (p) {
           p.exclude = data.prefs.filter((n) => !$('p-' + n.id).checked).map((n) => n.id);
           p.omit = !$('useProject').checked;
@@ -637,25 +729,37 @@
     const p = active(),
       use = Boolean(p && $('useProject').checked);
     if (p) $('projectItems').hidden = !use;
+    const task = p?.cards?.find((c) => c.id === $('taskSelect')?.value);
+    $('taskHint').hidden =
+      !task || !p?.notes?.length || (use && p.notes.some((n) => $('n-' + n.id).checked));
     const prefs = data.prefs.filter((n) => $('p-' + n.id).checked);
-    const lines = [
-      'Use these notes as background for this conversation. My current request comes first. Ask if anything conflicts.',
-    ];
+    const lines = window.TitanLocal.isLocal($('client').value)
+      ? []
+      : [
+          'Use these notes as background for this conversation. My current request comes first. Ask if anything conflicts.',
+        ];
     if (prefs.length) lines.push('How I like to work', ...prefs.map((n) => '- ' + n.text));
     if (use)
       lines.push(
         'Project · ' + p.name,
         ...p.notes.filter((n) => $('n-' + n.id).checked).map((n) => '- ' + n.text),
       );
+    if (task) {
+      const state = { todo: 'To do', doing: 'In progress', done: 'Done' }[task.status];
+      lines.push('Task · ' + task.title, 'Status · ' + state);
+      if (task.detail) lines.push(task.detail);
+    }
     if ($('requestUpdate').checked)
       lines.push(
         'If I correct something worth keeping, suggest one short line for me to review. Begin it with “Preference:” for how I work' +
-          (use ? ' or “Project:” for this project' : '') +
+          (use || task ? ' or “Project:” for this project' : '') +
           '. Don’t save anything on my behalf.',
       );
-    const empty = !prefs.length && !use;
+    const empty = !prefs.length && !use && !task;
     $('preview').textContent = empty
-      ? 'Choose a note or add one on your dashboard first.'
+      ? window.TitanLocal.available && window.TitanLocal.isLocal($('client').value)
+        ? 'No context selected. You can still ask a question below.'
+        : 'Choose a note or add one on your dashboard first.'
       : lines
           .map((l) => (l.startsWith('- ') ? l : '\n' + l))
           .join('\n')
@@ -663,10 +767,13 @@
     for (const b of panel.querySelectorAll('[data-act="copyBrief"],[data-act="saveBrief"]'))
       b.disabled = empty;
     const c = $('client').value;
-    $('clientTip').textContent =
-      c === 'Codex' || c === 'Claude'
-        ? `Paste this into ${c}. To work with local files, see Connect folder on the dashboard.`
-        : 'Paste into a fresh chat or attach the text file where supported.';
+    $('clientTip').textContent = window.TitanLocal.tip(c);
+    window.TitanLocal.update(c, empty ? '' : $('preview').textContent, (draft) => {
+      if (data.pending)
+        throw Error('There is a suggestion waiting. Copy this answer and finish the current review first.');
+      stage();
+      $('suggestion').value = draft;
+    });
   }
   function connectHelp() {
     if (disk)
@@ -801,6 +908,9 @@
       }
       case 'project':
         return project(v);
+      case 'backBoard':
+        disconnect();
+        return finish('board');
       case 'leave':
         data.active = '';
         persist();
@@ -827,7 +937,7 @@
               s.active = p.id;
             }
           },
-          'project',
+          page === 'board' ? 'board' : 'project',
         );
       }
       case 'removeProject':
@@ -835,7 +945,8 @@
           throw Error('Review the pending suggestion for this project first.');
         return confirm(
           'Delete this project?',
-          active().name + ' will leave the dashboard. Earlier versions stay in History until cleared.',
+          active().name +
+            ' and its tasks will leave the dashboard. Earlier versions stay in History until cleared.',
           'deleteProject',
         );
       case 'deleteProject':
@@ -932,13 +1043,19 @@
       case 'share':
         return share();
       case 'copyBrief':
-        $('err').textContent = await copy($('preview'));
+        {
+          const target = $('err');
+          const message = await copy($('preview'));
+          target.classList.toggle('success', message.startsWith('Copied.'));
+          target.textContent = message;
+        }
         break;
       case 'agentCopy':
         showNotice(await copy($('agentText')));
         break;
       case 'saveBrief':
         saveFile('TITAN-context.txt', $('preview').textContent);
+        $('err').classList.add('success');
         $('err').textContent = 'Check your downloads for TITAN-context.txt.';
         break;
       case 'backup':
@@ -1053,6 +1170,15 @@
     }
   });
   document.addEventListener('change', (e) => {
+    if (e.target.id === 'defaultClient' && !disk) {
+      const choice = e.target.value;
+      data.client = choice;
+      persist();
+      $('defaultHelp').textContent = window.TitanLocal.tip(choice);
+      $('localGuide').open = window.TitanLocal.isLocal(choice);
+      showNotice(storageOK ? 'Handoffs will start with ' + choice + '.' : 'Choice saved in this tab only.');
+      return;
+    }
     if (e.target.id !== 'replace') return;
     const t = data.pending,
       items = t.target === 'profile' ? data.prefs : data.projects.find((p) => p.id === t.project).notes;
@@ -1060,6 +1186,9 @@
     $('previous').textContent = e.target.value
       ? 'Previously · ' + items.find((n) => n.id === e.target.value).text
       : '';
+  });
+  panel.addEventListener('close', () => {
+    if (!panel.open) window.TitanLocal.reset();
   });
   panel.addEventListener('cancel', () => {
     candidates = [];
