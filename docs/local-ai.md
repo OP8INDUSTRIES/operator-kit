@@ -1,10 +1,42 @@
-# Ask your local AI about one task
+# Use an AI model that runs on your own computer
 
-Give a model on your computer one task to work on while keeping the rest of your board private.
+Try asking for help with a task while you’re offline. Even desktop apps can use the cloud, so first check where the model runs.
 
-**Already have a local chat app?** Open **START-HERE.html** in the kit, choose **Board** and click **Use in chat** on a task. Check the preview and click **Copy for chat**. Paste it into your local chat app and ask your question. You can stop there.
+TITAN Personal is a dashboard for your tasks and notes. Get the [free kit from OP8 Industries on GitHub](https://github.com/OP8INDUSTRIES/operator-kit). Extract the folder, open **START-HERE.html** and choose **Board**. If it’s empty, choose **New project** and add a task. Use made-up details for your first test.
 
-To ask a model **inside TITAN Personal**, use the launcher below. You need a computer that can run your chosen model, one model app and [Python 3.9 or newer](https://www.python.org/downloads/). The launcher uses Python’s standard library. This route doesn’t use a paid plan, model credits or an API key.
+If you’re new to local AI, start with [LM Studio](#lm-studio). If you use Ollama, skip to the [Ollama instructions](#ollama). You only need one app. Try a made-up task until you’re sure where your model runs.
+
+## LM Studio
+
+Install [LM Studio](https://lmstudio.ai/). In its model search, download a small chat model and load it on this computer. Keep [LM Link](https://lmstudio.ai/docs/developer/core/lmlink) off. That feature lets another computer answer your question.
+
+Once the model has downloaded, try a quick check. If it’s convenient to go offline, disconnect this computer from the internet and any other network. Open a fresh chat in LM Studio and ask a made-up question. If you get an answer while offline, you know it can answer on this computer.
+
+This check can’t tell you what the app logs or sends when you reconnect. Leave sensitive details out. If you can’t confirm it works offline, stop here. Keep testing with made-up questions in LM Studio until it works. Once it answers offline, skip the Ollama section and go straight to [Copy one task](#copy-one-task).
+
+## Ollama
+
+Install [Ollama](https://ollama.com/download) and download a local chat model. If you’re comfortable editing a settings file, you can [turn off Ollama’s cloud models and web search](https://docs.ollama.com/faq#how-do-i-disable-ollama-cloud-features). Otherwise, use the LM Studio steps above.
+
+On a Mac, open Finder, choose **Go → Go to Folder** and enter `~/.ollama`. On Windows, enter `%USERPROFILE%\.ollama` in the File Explorer address bar.
+
+Open `server.json` in a plain text editor. If the file doesn’t exist, create it with this single line.
+
+```json
+{"disable_ollama_cloud": true}
+```
+
+If you already have a settings file, keep the other settings and set `disable_ollama_cloud` to `true`. If you’re unsure how to edit it, leave the file alone and use the LM Studio option.
+
+Restart Ollama. On a Mac, use **Go to Folder** to open `~/.ollama/logs`. On Windows, enter `%LOCALAPPDATA%\Ollama` in File Explorer. Open [server.log](https://docs.ollama.com/troubleshooting) and look for `Ollama cloud disabled: true` from the latest restart. If you can’t confirm it, keep private notes out.
+
+## Copy one task
+
+In TITAN Personal, select **Use in chat** on the task. Read the preview and select **Copy for chat**. Paste it into the chat in your model app and ask your question. You can use this method every time.
+
+## Optional · Ask inside TITAN Personal
+
+If you prefer to type your question in the dashboard, use the launcher in the kit. You’ll need [Python 3.9 or newer](https://www.python.org/downloads/) and one of the model apps above. The launcher uses Python’s standard library. This route doesn’t require a paid plan, model credits or an API key.
 
 ## Before switching
 
@@ -12,19 +44,10 @@ In your current dashboard, choose **My dashboard → Save a private backup**. Ke
 
 Keep the backup handy. The launcher opens a separate dashboard. You’ll bring your work over after it opens.
 
-## Choose a model app
+## Prepare the model app you chose
 
-### Ollama
-
-1. Install [Ollama](https://ollama.com/download). Start with a small chat model marked for local use. Download it and ask a short question in Ollama. If it fails to load or your computer slows to a crawl, try a smaller model before continuing.
-2. For local-only operation, [disable cloud features](https://docs.ollama.com/faq#how-do-i-disable-ollama-cloud-features) and restart Ollama. In the `.ollama` folder in your home directory, set `"disable_ollama_cloud": true` in `server.json`, keeping any other settings intact. If the file is new, use `{"disable_ollama_cloud": true}`. Restart Ollama after saving. This turns off cloud models and web search for that server. Look for `Ollama cloud disabled: true` in the [Ollama logs](https://docs.ollama.com/troubleshooting). Leave the app running at its usual address, `127.0.0.1:11434`.
-3. Later, choose **Find models** in TITAN. It lists compatible chat models installed on your computer. If yours is missing, check that you have a local version that can answer questions. Cloud models and models for search alone won’t appear.
-
-### LM Studio
-
-1. In [LM Studio](https://lmstudio.ai/), download and **load** a chat model on this computer. Try a question in LM Studio to confirm the model is ready.
-2. Turn off [LM Link](https://lmstudio.ai/docs/developer/core/lmlink). When it’s on, a request to this computer can be handled by a different one.
-3. In **Developer**, [start the local server](https://lmstudio.ai/docs/developer/core/server). Keep network sharing off and use the default `127.0.0.1:1234`. If your setup requires an API token, keep your settings. Use **Copy for chat** in the TITAN task preview, then paste into LM Studio’s chat.
+- **LM Studio** · Keep LM Link off and load a model on this computer. Under **Developer → Server Settings**, check whether the server [requires authentication](https://lmstudio.ai/docs/developer/core/authentication). If so, leave it on and use [Copy one task](#copy-one-task) instead. Otherwise, [start the local server](https://lmstudio.ai/docs/developer/core/server). Keep network sharing off and use the default `127.0.0.1:1234`.
+- **Ollama** · Leave Ollama running at its usual address, `127.0.0.1:11434`. Test the model with a short question in Ollama. If it fails to load or your computer slows to a crawl, try a smaller model. TITAN lists compatible chat models installed on this computer. Cloud models and models for search alone won’t appear.
 
 ## Open the dashboard
 

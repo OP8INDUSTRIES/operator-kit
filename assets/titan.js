@@ -416,20 +416,35 @@
     const t = data.pending;
     if (t?.target === 'project' && t.project !== data.active)
       return `<section class="card reviewCard"><span class="labelicon">${ico('review')}</span><div class="reviewBody"><h3>Update in another project</h3><p>Switch to that project before opening its suggestion.</p></div>${btn('openPending', 'Switch and review', 'arrow')}</section>`;
-    return `<section class="card reviewCard"><span class="labelicon ${t ? 'gold' : ''}">${ico('review')}</span><div class="reviewBody">${t ? `<p class="eyebrow">Waiting for your review</p><h3>${esc(t.text)}</h3><p class="caption">${esc(targetLabel(t))} · Excluded until you approve</p>` : '<h3>Did you correct your AI?</h3><p>Bring back a suggestion from your chat and decide what to keep.</p>'}</div>${t ? btn('view', 'Review update', 'arrow', '', 'review') : btn('stage', 'Paste a suggestion', 'plus')}</section>`;
+    return `<section class="card reviewCard"><span class="labelicon ${t ? 'gold' : ''}">${ico('review')}</span><div class="reviewBody">${t ? `<p class="eyebrow">Waiting for your review</p><h3>${esc(t.text)}</h3><p class="caption">${esc(targetLabel(t))} · Excluded until you approve</p>` : '<h3>Did you correct your AI?</h3><p>Type your correction or paste the sentence you wrote to correct the AI. Review it before it goes into your notes.</p>'}</div>${t ? btn('view', 'Review update', 'arrow', '', 'review') : btn('stage', 'Paste a suggestion', 'plus')}</section>`;
+  }
+  function starterCards() {
+    return `<div class="grid">
+      <section class="card">${title('Have a conversation worth keeping?', 'star')}
+        <p>Choose <b>Bring in notes</b>. You’ll get a question to paste into that conversation. Pick the lines you want to save from the reply.</p>
+        <div class="end">${btn('interview', 'Bring in notes', 'arrow')}</div>
+      </section>
+      <section class="card">${title('Working on a project?', 'board', '', 'purple')}
+        <p>Use the board to add tasks, move them around and mark them done.</p>
+        <div class="end group">${btn('view', 'Open board', 'board', '', 'board')}${btn('new', 'New project', 'plus', 'link')}</div>
+      </section>
+    </div>
+    <p class="planIntro">Want an AI app to suggest edits to the project notes you keep in a folder? Our optional walkthrough uses one paid plan you already have, like ChatGPT Plus for Codex or Claude Pro for Claude Code. ${btn('view', 'Choose your AI', 'arrow', 'link', 'setup')}</p>`;
   }
   function overview() {
     const fresh = !data.prefs.length && !data.projects.length && !data.name;
     const name = data.name ? ', ' + esc(data.name) : '';
+    const paste = 'When you switch AI apps, choose <b>Share context</b>. Pick the preferences and project notes to include. Check the preview, click <b>Copy for chat</b> and paste it into the new conversation.';
     return `<section class="banner">${ribbon()}<div class="eyebrow">${new Date().toLocaleDateString('en', { weekday: 'long', month: 'long', day: 'numeric' })}</div>
- <h1>${fresh ? 'Your AI, on your terms.' : disk ? 'Your project folder.' : data.name ? 'Welcome back' + name + '.' : 'Pick up where you left off.'}</h1>
- <p>${fresh ? 'Keep the things you’re tired of repeating. Choose what follows you to ChatGPT, Claude or any other AI.' : 'Your preferences travel with you. The details of each project stay separate.'}</p>
- <div class="group">${fresh ? btn('welcome', 'Make it mine', 'arrow') : disk ? '' : btn('new', 'New project', 'plus')}${disk ? '' : btn('view', 'Open board', 'board', '', 'board')}</div></section>
+ <h1>${fresh ? 'What are you tired of telling your AI?' : disk ? 'Your project folder.' : data.name ? 'Welcome back' + name + '.' : 'Pick up where you left off.'}</h1>
+ ${fresh ? `<p>Choose <b>Add preference</b> and type something you often tell your AI, like “Give me the short answer first.”</p>
+ <p>${paste} You can do this with a free chat.</p>
+ <div class="group">${btn('edit', 'Add preference', 'plus', '', 'profile')}</div>`
+ : `<p>${data.prefs.length && !data.projects.length ? paste : 'Your preferences travel with you. The details of each project stay separate.'}</p>
+ ${disk ? '' : '<div class="group">' + btn('new', 'New project', 'plus') + btn('view', 'Open board', 'board', '', 'board') + '</div>'}`}</section>
  ${fresh && window.TitanLocal.available ? '<section class="card reviewCard"><span class="labelicon">' + ico('folder') + '</span><div class="reviewBody"><h3>Your local AI launcher is open</h3><p>Already have a dashboard? This address has its own copy. Open your private backup here to bring your projects over.</p></div>' + btn('import', 'Open backup', 'arrow') + '</section>' : ''}
- ${fresh ? '<section class="card reviewCard"><span class="labelicon">' + ico('star') + '</span><div class="reviewBody"><h3>Already use AI?</h3><p>Ask your current AI what’s worth carrying over. You choose which lines to keep.</p></div>' + btn('interview', 'Bring in notes', 'arrow') + '</section>' : ''}
- ${fresh ? '<p class="planIntro">Our Codex or Claude Code walkthrough uses one paid plan you already have. The board works on its own. ' + btn('view', 'Choose your AI', 'arrow', 'link', 'setup') + '</p>' : ''}
- <div class="grid">${prefCard(true)}${projectCard(true)}</div>${pendingCard()}
- <div class="group">${btn('view', 'How to use this with your AI', 'book', 'link', 'setup')}${disk ? '' : btn('backup', 'Save a private backup', '', 'quiet')}</div>`;
+ ${fresh ? starterCards() : '<div class="grid">' + prefCard(true) + projectCard(true) + '</div>'}${pendingCard()}
+ <div class="group">${fresh ? btn('welcome', 'Set up my name and first project', 'user', 'link') : ''}${btn('view', 'How to use this with your AI', 'book', 'link', 'setup')}${disk ? '' : btn('backup', 'Save a private backup', '', 'quiet')}</div>`;
   }
   function preferences() {
     return `<div class="sub"><h1>My preferences</h1><p>Save habits, language and what good help looks like. Keep anything specific to one project in its own notes. You can leave individual preferences out before sharing.</p></div>${prefCard(false)}<div class="group">${btn('interview', 'Bring in notes from a chat', 'copy')}</div>${pendingCard()}`;
@@ -531,7 +546,7 @@
 
   function welcome() {
     dialog(
-      'Make it yours',
+      'Set up my name and first project',
       `<p>Start with something you’d like any AI to remember. You can edit it later.</p>
  ${input('userName', 'What should the dashboard call you?', 'Your first name, if you like', data.name, 60)}
  <p class="caption">Only shown on your dashboard.</p>
@@ -657,8 +672,9 @@
     'Read START.md in this folder and use my approved preferences and project notes. Ask what I want to do next. When I correct something worth keeping, suggest a short update for my review. Never change my approved notes yourself.';
   function aiChoice() {
     const app = (disk ? local : data).client || (window.TitanLocal.available ? 'Ollama' : 'ChatGPT');
-    return `<section class="card cut"><h2>Use your own AI</h2><p>For the guided setup with Codex or Claude Code, you need one paid AI plan, such as ChatGPT Plus or Claude Pro. Sign in through the app you already use. Your usual limits apply. TITAN doesn’t need your password or an API key.</p>
-      <label for="defaultClient">Start my handoffs with</label><select id="defaultClient" ${disk ? 'disabled' : ''}>${window.TitanLocal.options(app)}</select>
+    return `<section class="card cut"><h2>Use your own AI</h2><p>You can copy notes into a free chat. Our optional guide to opening a folder of notes uses one existing paid plan, like ChatGPT Plus for Codex or Claude Pro for Claude Code. Sign in through the app you already use. Your usual limits apply. TITAN doesn’t need your password or an API key.</p>
+      <label for="defaultClient">My usual AI app</label><select id="defaultClient" ${disk ? 'disabled' : ''}>${window.TitanLocal.options(app)}</select>
+      <p class="caption">The tip below changes when you choose a different app.</p>
       <p id="defaultHelp" class="caption" role="status">${disk ? 'Exit the folder to change your default.' : window.TitanLocal.tip(app)}</p>
       <p>Prefer to work by hand? Use <b>Board</b> to add, edit or move tasks and <b>Preferences</b> to change your notes. The board and a model running on your computer both work without a subscription.</p>
       <details id="localGuide" ${window.TitanLocal.isLocal(app) ? 'open' : ''}><summary>Use Ollama or LM Studio on this computer</summary>${window.TitanLocal.guide()}</details>
@@ -666,20 +682,25 @@
       </section>`;
   }
   function guide() {
-    return `<div class="sub"><h1>Take your context with you</h1><p>ChatGPT and Claude have their own memory features. If one app already remembers what you need, that may be enough. Use this dashboard when you want to choose what goes into a different chat, project or assistant.</p></div>
- ${aiChoice()}
- <section class="card cut"><h2>Start with any chat</h2><p>Add a preference and a project note. Click <b>Share context</b>, uncheck anything you don’t want to share, and copy the preview into a new chat. You can also save it as a text file and attach it if your AI supports that.</p><p>When you correct your AI, ask for one short update. Bring just that line back to <b>Review</b>. Choose whether to add it, replace an older note or leave it out.</p><p>Switch tools and ask where to continue. Start a new project too. You should see the preferences you picked, without the old project’s details.</p>
+    return `<div class="sub"><h1>Take your preferences from ChatGPT to Claude</h1><p>Save the way you like to work, then copy it into a new chat in any AI app. ChatGPT and Claude have their own memory features. If one app already remembers what you need, that may be enough.</p></div>
+ <section class="card cut"><h2>Start with any chat</h2><p>Here in TITAN, open <b>Preferences → Add preference</b>. Type something you often tell your AI and click <b>Save preference</b>. Choose <b>Share context</b> at the top of TITAN, uncheck anything you don’t need and read the preview. Click <b>Copy for chat</b> and paste it into a new chat in your AI app. You can also save it as a text file and attach it if your AI supports that.</p><p>When you correct your AI, copy your correction. In TITAN’s menu, choose <b>Review → Paste a suggestion</b>. Paste the correction, choose where it belongs and click <b>Review first</b>. Check the wording, then choose <b>Approve change</b> or discard it.</p><p>Each time you switch apps, copy a fresh preview and paste it into the new chat. Nothing transfers automatically. Starting a new project? Choose <b>New project</b> first and pick which preferences to carry. The old project’s notes stay behind.</p>
  <div class="group">${btn('view', 'Review a change', 'review', '', 'review')}</div></section>
- <section class="card cut"><h2>Have you built software with AI before?</h2>
- <p>Already using local agents? Copy <b>Personal context</b> outside the kit and rename it <b>My AI</b>. Open only that copy as a project. Use Connect folder here to review changes. Optional hooks and terminal commands are in the docs folder.</p>
+ ${aiChoice()}
+ <section class="card cut"><h2>Let an AI app suggest edits to your notes</h2>
+ <p>If you only want to paste notes into a chat, you can skip this. Connect a folder when you want Codex or Claude Code to read the notes in it and suggest changes for you to review.</p>
+ <h3 class="spacer">Have you built software with AI before?</h3>
+ <p>Already know how to open a folder in Codex or Claude Code? Find <b>Personal context</b> beside <b>START-HERE.html</b> in your TITAN Personal folder. Copy it into Documents and rename the copy <b>My AI</b>. The copy starts with blank notes. In TITAN, choose <b>Connect folder → Choose folder</b> and select <b>My AI</b>. If you have notes in the dashboard, choose which to bring over and click <b>Save selected notes</b>. Your browser notes and the folder don’t sync. Open only <b>My AI</b> as a project in your AI app. It can read the files in that folder. Keep TITAN open while you work. Optional hooks and terminal commands are in the docs folder.</p>
  <details><summary>No, show me where to click</summary>
- <p>For a normal chat, just use the steps above. To let an agent help maintain files, use a Mac or Windows computer. Open the kit and copy the whole <b>Personal context</b> folder into Documents. Rename the copy <b>My AI</b>. Check what’s inside. Choose one desktop app.</p>
+ <p>For a normal chat, just use the steps above. To let an agent help maintain files, use a Mac or Windows computer. On GitHub, open <b>OP8INDUSTRIES/operator-kit</b>, choose <b>Code → Download ZIP</b> and extract it if you haven’t already. Open the TITAN Personal folder that contains <b>START-HERE.html</b>. Copy the whole <b>Personal context</b> folder into Documents. Rename the copy <b>My AI</b>. Check what’s inside.</p>
+ <p>Choose <b>Connect folder → Choose folder</b> and pick <b>My AI</b>. If its notes are blank and your dashboard already has notes, check the notes you want to bring over. Click <b>Save selected notes</b>. Choose one desktop app and open that same folder.</p>
  <h3>ChatGPT with Codex</h3><p><a href="https://chatgpt.com/download/" target="_blank" rel="noreferrer">Install ChatGPT for desktop</a> and sign in. Choose <b>Codex</b> in the sidebar or ChatGPT menu. Choose <b>Add new project</b>, then the copied folder. Choose <b>Ask for approval</b> if available.</p>
  <h3>Claude Code</h3><p><a href="https://claude.com/download" target="_blank" rel="noreferrer">Install Claude for desktop</a> and sign in. Click <b>Code</b>, choose <b>Local</b>, then use the folder button and <b>Open folder…</b>. Choose the copy and select <b>Manual</b> to review edits. Choose your subscription when signing in.</p>
  <p>Allow access to the copied project only. Read permission prompts. Decline requests for your drive, email or unrelated services. Some edits can still happen without a prompt. The provider may process files it can access.</p>
- ${btn('view', 'Back to the dashboard', 'arrow', 'link', 'home')}</details>
- <h3 class="spacer">Start a chat in the copied folder</h3><pre id="agentText">${agentPrompt}</pre><div class="group">${btn('agentCopy', 'Copy first message', 'copy')}${btn('connect', 'Connect folder', 'folder')}</div>
- <p class="caption spacer">A folder needs to be opened again after a refresh. Browser chats can’t write into your files through this dashboard. Agents may miss instructions. Check what changed.</p></section>
+ </details>
+ <h3 class="spacer">Start a chat in the copied folder</h3><p>Choose <b>Copy first message</b> below. Paste it into the chat you opened in Codex or Claude Code and send it. When you correct the assistant, ask it to suggest a change in REVIEW.md.</p><pre id="agentText">${agentPrompt}</pre><div class="group">${btn('agentCopy', 'Copy first message', 'copy')}${btn('connect', 'Connect folder', 'folder')}</div>
+ <p class="spacer">After the assistant writes its suggestion, return to TITAN. Choose <b>Reload folder</b>, then <b>Review</b>. If the suggestion only appears in chat, copy the line into <b>Review → Paste a suggestion</b> and choose <b>Review first</b>. Check the wording before you choose <b>Approve change</b> or <b>Discard</b>.</p>
+ ${btn('view', 'Back to the dashboard', 'arrow', 'link', 'home')}
+ <p class="caption spacer">While the folder is connected, your edits go into that folder. Reconnect it after a refresh. <b>Exit folder</b> returns you to the separate notes saved in your browser. The two copies don’t sync. To use the folder’s latest notes in a new chat, reconnect the same folder and use <b>Share context → Copy for chat</b>. Paste the preview into that chat. Check changes before you share them.</p></section>
  <section class="card cut"><h2>Keep the right things private</h2><p>This app runs locally. A browser or folder on a shared computer is not a vault. Anyone with access to those files may read the notes. An agent with folder access can also read pending suggestions. Use only information you’re comfortable giving that provider. Review each app’s own memory settings separately.</p></section>
  ${window.TitanLocal.available ? '' : `<section class="card cut"><h2>Optional exercises</h2><div class="mininav"><a href="build-an-app.html">Build a first app</a><a href="DESK.html">Business skills</a><a href="workshop/START-HERE.html">Three-agent workshop</a></div></section>`}`;
   }
@@ -687,7 +708,7 @@
     const p = active();
     dialog(
       'Share context',
-      `${!data.prefs.length && !active() ? '<div class="note spacer">You have no notes yet. ' + btn('interview', 'Bring in notes from a chat', '', 'link') + ' or ' + btn('edit', 'add a preference', '', 'link', 'profile') + '</div>' : ''}<p>Review the message before you use it. Nothing is sent automatically.</p>
+      `${!data.prefs.length && !active() ? '<div class="note spacer">You have no notes yet. ' + btn('interview', 'Bring in notes from a chat', '', 'link') + ' or ' + btn('edit', 'add a preference', '', 'link', 'profile') + '</div>' : ''}<p>Nothing is sent automatically. To use this in a chat, check the preview, click <b>Copy for chat</b> and paste it into your new conversation.</p>
  <p class="caption">${task ? 'Only this task is selected. Add notes below if you want them. These choices apply once.' : disk ? 'These selections apply to this preview only. A folder agent can read every file you let it open.' : 'Selections stay with this project for next time.'}</p>
  <label for="client">Where are you continuing?</label><select id="client">${window.TitanLocal.options((disk ? local : data).client || (window.TitanLocal.available ? 'Ollama' : 'ChatGPT'))}</select>
  <div id="clientTip" class="caption"></div>
@@ -786,7 +807,7 @@
       'Connect a local folder',
       `<p>Copy <b>Personal context</b> out of the kit. Put it in Documents and rename the copy, for example <b>My AI</b>. Open only that copy in your agent.</p>
  <p>Choose the same folder here. TITAN reads the preferences, project and pending update in it. Saving a note there changes the local file. This connection lasts until you reload or close this tab.</p>
- <p>Your browser dashboard stays separate. When connecting an empty folder, you can choose what to bring over. Come back to the dashboard by exiting the folder.</p>
+ <p>If its notes are blank, choose which dashboard notes to bring over. Reconnect that same folder to keep working on those notes. <b>Exit folder</b> returns you to the separate notes saved in your browser. The two copies don’t sync.</p>
  ${files?.available() ? '' : '<div class="warning spacer">This browser can’t open a folder directly. Use the chat handoff instead or try a supported desktop browser such as Chrome or Edge. You can also edit the Markdown files yourself.</div>'}`,
       btn('view', 'Read the guide', '', 'quiet', 'setup') +
         (files?.available()

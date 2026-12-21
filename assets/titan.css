@@ -226,6 +226,7 @@ strong {
   gap: 9px;
   align-items: center;
   padding-inline: 10px;
+  white-space: nowrap;
 }
 .logo strong {
   font-size: 22px;
@@ -750,6 +751,13 @@ pre {
     --width: 213px;
     --gap: 24px;
   }
+  .logo {
+    padding-inline: 5px;
+    gap: 6px;
+  }
+  .logo strong {
+    font-size: 20px;
+  }
   .card {
     padding: 19px;
   }
@@ -831,7 +839,7 @@ pre {
   .banner > .ribbon {
     width: 65%;
     height: 80%;
-    opacity: 0.45;
+    opacity: 0.22;
   }
   .reviewCard {
     align-items: flex-start;
@@ -860,7 +868,7 @@ pre {
   }
   .banner .ribbon {
     width: 92%;
-    opacity: 0.25;
+    opacity: 0.13;
   }
   .card .head {
     flex-wrap: wrap;
